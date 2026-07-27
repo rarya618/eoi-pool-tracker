@@ -32,11 +32,10 @@ async function connect() {
   return { qix, app };
 }
 
-// Selects the most recent "As At Month" value directly by qElemNumber
-// (rather than text-matching a re-typed string against the field), since
-// element-number selection is what Qlik's own UI does and avoids any
-// display-format mismatch between a dimension's qText and Field.selectValues.
-async function selectLatestMonth(app) {
+// Lists every "As At Month" value the live app currently exposes, most
+// recent first. Used both to pick the latest month and to drive backfills
+// of earlier months.
+export async function listAvailableMonths(app) {
   const obj = await app.createSessionObject({
     qInfo: { qType: "months" },
     qHyperCubeDef: {
@@ -57,15 +56,31 @@ async function selectLatestMonth(app) {
     })
     .sort((a, b) => (a.sortKey > b.sortKey ? -1 : 1));
 
-  const latest = normalized[0];
-  if (!latest) {
-    await app.destroySessionObject(obj.id);
-    return null;
-  }
-
-  await obj.selectHyperCubeValues("/qHyperCubeDef", 0, [latest.elemNumber], false);
   await app.destroySessionObject(obj.id);
-  return latest.text;
+  return normalized;
+}
+
+// Selects a specific "As At Month" value directly by qElemNumber (rather
+// than text-matching a re-typed string against the field), since
+// element-number selection is what Qlik's own UI does and avoids any
+// display-format mismatch between a dimension's qText and Field.selectValues.
+// Defaults to the most recent month when none is specified.
+async function selectMonth(app, targetMonth) {
+  const months = await listAvailableMonths(app);
+  const match = targetMonth ? months.find((m) => m.text === targetMonth) : months[0];
+  if (!match) return null;
+
+  const obj = await app.createSessionObject({
+    qInfo: { qType: "months" },
+    qHyperCubeDef: {
+      qDimensions: [{ qDef: { qFieldDefs: ["As At Month"] } }],
+      qMeasures: [],
+      qInitialDataFetch: [{ qTop: 0, qLeft: 0, qHeight: 200, qWidth: 1 }],
+    },
+  });
+  await obj.selectHyperCubeValues("/qHyperCubeDef", 0, [match.elemNumber], false);
+  await app.destroySessionObject(obj.id);
+  return match.text;
 }
 
 async function fetchAllRows(app) {
@@ -144,11 +159,11 @@ function parseVisaType(raw) {
  * it is a close proxy for the officially published round cutoff, not a
  * literal republish of the Department's PDF outcome report.
  */
-export async function pullLatestSnapshot({ debug = false, skipMonthFilter = false } = {}) {
+export async function pullLatestSnapshot({ debug = false, skipMonthFilter = false, month = null } = {}) {
   const { qix, app } = await connect();
   try {
-    const monthText = skipMonthFilter ? "(no filter)" : await selectLatestMonth(app);
-    if (!monthText) throw new Error("Could not determine latest 'As At Month' value");
+    const monthText = skipMonthFilter ? "(no filter)" : await selectMonth(app, month);
+    if (!monthText) throw new Error(`Could not select 'As At Month' value${month ? ` "${month}"` : ""}`);
 
     const rawRows = await fetchAllRows(app);
 

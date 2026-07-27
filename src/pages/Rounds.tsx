@@ -1,24 +1,101 @@
-import { useMemo, useState } from "react";
-import { useSearchParams } from "react-router-dom";
+import { useEffect, useMemo, useState } from "react";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import Icon from "../components/Icon";
-import { type RoundResultRow } from "../data/rounds";
+import { type Subclass } from "../data/occupations";
+import { type Round, type RoundResultRow } from "../data/rounds";
 import { useAppData } from "../lib/data";
 
 type SortKey = "name" | "anzsco" | "cutoff" | "invited";
 type SortDir = "asc" | "desc";
 
+type ListSortKey = "date" | "totalInvitations" | "averageCutoff" | "invitedCount";
+
 const PAGE_SIZE = 10;
+const SUBCLASS_PRIORITY: Subclass[] = ["189", "190", "491"];
+
+function downloadCsv(filename: string, rows: RoundResultRow[]) {
+  const header = ["Occupation Name", "ANZSCO Code", "Minimum Cutoff Score", "Invited"];
+  const lines = rows.map((r) =>
+    [r.name, r.anzsco, r.invited ? r.cutoff : "", r.invited ? "Yes" : "No"]
+      .map((v) => `"${String(v).replace(/"/g, '""')}"`)
+      .join(","),
+  );
+  const csv = [header.join(","), ...lines].join("\n");
+  const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = filename;
+  link.click();
+  URL.revokeObjectURL(url);
+}
+
+function combinedStats(results: RoundResultRow[]) {
+  const invitedResults = results.filter((r) => r.invited);
+  const averageCutoff = invitedResults.length
+    ? Math.round(invitedResults.reduce((sum, r) => sum + r.cutoff, 0) / invitedResults.length)
+    : 0;
+  return { invitedCount: invitedResults.length, averageCutoff };
+}
+
+interface MonthGroup {
+  date: string;
+  subclasses: Round[];
+  totalInvitations: number;
+  invitedCount: number;
+  totalOccupations: number;
+  averageCutoff: number;
+}
+
+function groupByMonth(rounds: Round[]): MonthGroup[] {
+  const byDate = new Map<string, Round[]>();
+  for (const r of rounds) {
+    if (!byDate.has(r.date)) byDate.set(r.date, []);
+    byDate.get(r.date)!.push(r);
+  }
+  return Array.from(byDate.entries()).map(([date, subclasses]) => {
+    const allResults = subclasses.flatMap((r) => r.results);
+    const { invitedCount, averageCutoff } = combinedStats(allResults);
+    return {
+      date,
+      subclasses,
+      totalInvitations: subclasses.reduce((sum, r) => sum + r.totalInvitations, 0),
+      invitedCount,
+      totalOccupations: allResults.length,
+      averageCutoff,
+    };
+  });
+}
 
 export default function Rounds() {
   const { rounds, loading } = useAppData();
   const [params, setParams] = useSearchParams();
-  const latestRound = rounds[rounds.length - 1];
-  const roundId = params.get("round") ?? latestRound?.id;
-  const round = rounds.find((r) => r.id === roundId) ?? latestRound;
+  const navigate = useNavigate();
 
+  const monthDate = params.get("month");
+  const monthGroups = useMemo(() => groupByMonth(rounds), [rounds]);
+  const monthGroup = monthGroups.find((g) => g.date === monthDate);
+
+  const [requestedSubclass, setRequestedSubclass] = useState<Subclass | null>(null);
+  useEffect(() => {
+    setRequestedSubclass(null);
+  }, [monthDate]);
+
+  const availableSubclasses = useMemo(
+    () => SUBCLASS_PRIORITY.filter((sc) => monthGroup?.subclasses.some((r) => r.subclass === sc)),
+    [monthGroup],
+  );
+  const activeSubclass = requestedSubclass ?? availableSubclasses[0] ?? "189";
+  const round = monthGroup?.subclasses.find((r) => r.subclass === activeSubclass);
+
+  const [query, setQuery] = useState("");
   const [sortKey, setSortKey] = useState<SortKey>("cutoff");
   const [sortDir, setSortDir] = useState<SortDir>("desc");
   const [page, setPage] = useState(0);
+
+  const [listSortKey, setListSortKey] = useState<ListSortKey>("date");
+  const [listSortDir, setListSortDir] = useState<SortDir>("desc");
+  const [listPage, setListPage] = useState(0);
 
   function toggleSort(key: SortKey) {
     if (key === sortKey) {
@@ -30,9 +107,23 @@ export default function Rounds() {
     setPage(0);
   }
 
+  function toggleListSort(key: ListSortKey) {
+    if (key === listSortKey) {
+      setListSortDir((d) => (d === "asc" ? "desc" : "asc"));
+    } else {
+      setListSortKey(key);
+      setListSortDir(key === "date" ? "desc" : "asc");
+    }
+    setListPage(0);
+  }
+
   const sortedResults = useMemo(() => {
     if (!round) return [];
-    const rowsCopy = [...round.results];
+    const q = query.trim().toLowerCase();
+    const filtered = q
+      ? round.results.filter((r) => r.name.toLowerCase().includes(q) || r.anzsco.includes(q))
+      : round.results;
+    const rowsCopy = [...filtered];
     rowsCopy.sort((a: RoundResultRow, b: RoundResultRow) => {
       let cmp = 0;
       if (sortKey === "name") cmp = a.name.localeCompare(b.name);
@@ -42,7 +133,23 @@ export default function Rounds() {
       return sortDir === "asc" ? cmp : -cmp;
     });
     return rowsCopy;
-  }, [round, sortKey, sortDir]);
+  }, [round, query, sortKey, sortDir]);
+
+  const listRows = useMemo(() => {
+    const rowsCopy = [...monthGroups];
+    rowsCopy.sort((a, b) => {
+      let cmp = 0;
+      if (listSortKey === "date") cmp = a.date.localeCompare(b.date);
+      else if (listSortKey === "totalInvitations") cmp = a.totalInvitations - b.totalInvitations;
+      else if (listSortKey === "averageCutoff") cmp = a.averageCutoff - b.averageCutoff;
+      else if (listSortKey === "invitedCount") cmp = a.invitedCount - b.invitedCount;
+      return listSortDir === "asc" ? cmp : -cmp;
+    });
+    return rowsCopy;
+  }, [monthGroups, listSortKey, listSortDir]);
+
+  const listPageCount = Math.max(1, Math.ceil(listRows.length / PAGE_SIZE));
+  const listPageRows = listRows.slice(listPage * PAGE_SIZE, listPage * PAGE_SIZE + PAGE_SIZE);
 
   const pageCount = Math.max(1, Math.ceil(sortedResults.length / PAGE_SIZE));
   const pageRows = sortedResults.slice(page * PAGE_SIZE, page * PAGE_SIZE + PAGE_SIZE);
@@ -51,11 +158,7 @@ export default function Rounds() {
   const averageCutoff = invitedResults.length
     ? Math.round(invitedResults.reduce((sum, r) => sum + r.cutoff, 0) / invitedResults.length)
     : 0;
-  const roundLabel = round
-    ? new Date(round.date).toLocaleDateString("en-AU", { month: "long", year: "numeric" })
-    : loading
-      ? "Loading…"
-      : "No data";
+  const roundLabel = round ? new Date(round.date).toLocaleDateString("en-AU", { month: "long", year: "numeric" }) : "";
 
   const columns: { key: SortKey; label: string; center?: boolean }[] = [
     { key: "name", label: "Occupation Name" },
@@ -64,12 +167,125 @@ export default function Rounds() {
     { key: "invited", label: "Invitations Issued", center: true },
   ];
 
+  const listColumns: { key: ListSortKey; label: string; center?: boolean }[] = [
+    { key: "date", label: "Round" },
+    { key: "totalInvitations", label: "Total Invitations", center: true },
+    { key: "averageCutoff", label: "Average Cutoff", center: true },
+    { key: "invitedCount", label: "Occupations Invited", center: true },
+  ];
+
+  if (loading) {
+    return (
+      <main className="max-w-container-max mx-auto px-margin-mobile md:px-margin-desktop py-12 w-full">
+        <p className="font-body-md text-body-md text-on-surface-variant">Loading round data…</p>
+      </main>
+    );
+  }
+
   if (!round) {
     return (
       <main className="max-w-container-max mx-auto px-margin-mobile md:px-margin-desktop py-12 w-full">
-        <p className="font-body-md text-body-md text-on-surface-variant">
-          {loading ? "Loading round data…" : "No round data available yet."}
-        </p>
+        <div className="mb-12">
+          <h1 className="font-headline-lg text-headline-lg md:text-display text-on-surface mb-2">Invitation Rounds</h1>
+          <p className="font-body-lg text-body-lg text-on-surface-variant max-w-2xl">
+            Every SkillSelect invitation round tracked so far, one row per
+            month across all visa subclasses combined. Select a round to
+            break it down by subclass.
+          </p>
+        </div>
+
+        {listRows.length === 0 ? (
+          <p className="font-body-md text-body-md text-on-surface-variant">No round data available yet.</p>
+        ) : (
+          <div className="bg-surface-container-lowest border border-outline-variant rounded overflow-hidden">
+            <div className="overflow-x-auto">
+              <table className="w-full text-left border-collapse">
+                <thead className="bg-surface-container-low border-b border-outline-variant">
+                  <tr>
+                    {listColumns.map((col) => (
+                      <th
+                        key={col.key}
+                        onClick={() => toggleListSort(col.key)}
+                        className="cursor-pointer select-none px-6 py-4 font-label-md text-label-md text-on-surface-variant hover:bg-surface-container-high transition-colors"
+                      >
+                        <div className={"flex items-center gap-2" + (col.center ? " justify-center" : "")}>
+                          {col.label}
+                          <Icon
+                            name={
+                              listSortKey !== col.key
+                                ? "unfold_more"
+                                : listSortDir === "asc"
+                                  ? "expand_less"
+                                  : "expand_more"
+                            }
+                            className="text-sm"
+                          />
+                        </div>
+                      </th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-outline-variant font-body-md text-body-md">
+                  {listPageRows.map((g) => (
+                    <tr
+                      key={g.date}
+                      onClick={() => setParams({ month: g.date })}
+                      className="hover:bg-surface-container transition-colors cursor-pointer"
+                    >
+                      <td className="px-6 py-5 font-semibold text-on-surface">
+                        {new Date(g.date).toLocaleDateString("en-AU", { month: "long", year: "numeric" })}
+                      </td>
+                      <td className="px-6 py-5 text-center text-on-surface-variant">
+                        {g.totalInvitations.toLocaleString("en-AU")}
+                      </td>
+                      <td className="px-6 py-5 text-center">
+                        <span className="px-3 py-1 rounded-full font-label-md text-label-md bg-secondary-container text-on-secondary-container">
+                          {g.averageCutoff} Pts
+                        </span>
+                      </td>
+                      <td className="px-6 py-5 text-center text-on-surface-variant">
+                        {g.invitedCount} / {g.totalOccupations}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+            <div className="px-6 py-4 bg-surface-container-low border-t border-outline-variant flex items-center justify-between">
+              <p className="font-label-sm text-label-sm text-on-surface-variant">
+                Showing {listPageRows.length} of {listRows.length} rounds
+              </p>
+              <div className="flex items-center gap-2">
+                <button
+                  className="p-1 hover:bg-surface-container-highest rounded transition-colors text-on-surface-variant disabled:opacity-30"
+                  disabled={listPage === 0}
+                  onClick={() => setListPage((p) => Math.max(0, p - 1))}
+                >
+                  <Icon name="chevron_left" />
+                </button>
+                {Array.from({ length: listPageCount }, (_, i) => (
+                  <button
+                    key={i}
+                    onClick={() => setListPage(i)}
+                    className={
+                      "w-8 h-8 flex items-center justify-center rounded text-label-sm font-label-sm transition-colors " +
+                      (i === listPage ? "bg-primary text-on-primary" : "hover:bg-surface-container-highest text-on-surface")
+                    }
+                  >
+                    {i + 1}
+                  </button>
+                ))}
+                <button
+                  className="p-1 hover:bg-surface-container-highest rounded transition-colors text-on-surface-variant disabled:opacity-30"
+                  disabled={listPage >= listPageCount - 1}
+                  onClick={() => setListPage((p) => Math.min(listPageCount - 1, p + 1))}
+                >
+                  <Icon name="chevron_right" />
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
       </main>
     );
   }
@@ -80,7 +296,12 @@ export default function Rounds() {
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
           <div>
             <nav className="flex items-center gap-2 text-on-surface-variant mb-4">
-              <span className="font-label-sm text-label-sm">Rounds</span>
+              <button
+                onClick={() => setParams({})}
+                className="font-label-sm text-label-sm hover:text-primary hover:underline transition-colors"
+              >
+                Rounds
+              </button>
               <Icon name="chevron_right" className="text-sm" />
               <span className="font-label-sm text-label-sm text-primary">{roundLabel}</span>
             </nav>
@@ -95,20 +316,22 @@ export default function Rounds() {
           <div className="flex flex-col items-start md:items-end gap-3">
             <select
               className="h-11 px-4 border border-outline rounded-lg bg-surface-container-lowest form-focus-ring font-label-md text-label-md"
-              value={round.id}
-              onChange={(e) => {
-                setParams({ round: e.target.value });
-                setPage(0);
-              }}
+              value={monthGroup?.date}
+              onChange={(e) => setParams({ month: e.target.value })}
             >
-              {[...rounds].reverse().map((r) => (
-                <option key={r.id} value={r.id}>
-                  {new Date(r.date).toLocaleDateString("en-AU", { day: "numeric", month: "long", year: "numeric" })} · Subclass {r.subclass}
-                </option>
-              ))}
+              {[...monthGroups]
+                .sort((a, b) => b.date.localeCompare(a.date))
+                .map((g) => (
+                  <option key={g.date} value={g.date}>
+                    {new Date(g.date).toLocaleDateString("en-AU", { day: "numeric", month: "long", year: "numeric" })}
+                  </option>
+                ))}
             </select>
             <div className="flex items-center gap-3">
-              <button className="flex items-center gap-2 px-4 py-2 border border-outline text-on-surface font-label-md text-label-md rounded hover:bg-surface-container-low transition-all">
+              <button
+                onClick={() => downloadCsv(`skillselect_${round.subclass}_${round.date}.csv`, sortedResults)}
+                className="flex items-center gap-2 px-4 py-2 border border-outline text-on-surface font-label-md text-label-md rounded hover:bg-surface-container-low transition-all"
+              >
                 <Icon name="download" />
                 Export Data
               </button>
@@ -162,9 +385,38 @@ export default function Rounds() {
       <div className="bg-surface-container-lowest border border-outline-variant rounded overflow-hidden">
         <div className="p-6 border-b border-outline-variant flex flex-col md:flex-row md:items-center justify-between gap-4">
           <h2 className="font-headline-sm text-headline-sm text-on-surface">Occupation Breakdown</h2>
-          <div className="flex items-center gap-2 px-3 py-1.5 bg-surface-container-low rounded border border-outline-variant">
-            <span className="font-label-sm text-label-sm text-on-surface-variant">Visa subclass:</span>
-            <span className="font-label-md text-label-md">Subclass {round.subclass}</span>
+          {availableSubclasses.length > 1 && (
+            <div className="flex items-center gap-1 bg-surface-container-low rounded-lg p-1">
+              {availableSubclasses.map((sc) => (
+                <button
+                  key={sc}
+                  onClick={() => setRequestedSubclass(sc)}
+                  className={
+                    "px-3 py-1.5 rounded font-label-sm text-label-sm transition-colors " +
+                    (sc === activeSubclass
+                      ? "bg-primary text-on-primary"
+                      : "text-on-surface-variant hover:bg-surface-container-highest")
+                  }
+                >
+                  Subclass {sc}
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
+        <div className="p-6 border-b border-outline-variant">
+          <div className="relative w-full max-w-md">
+            <Icon name="search" className="absolute left-3 top-1/2 -translate-y-1/2 text-outline text-[18px]" />
+            <input
+              className="w-full pl-10 pr-4 py-2.5 bg-surface-container-low border border-outline-variant rounded-lg focus:ring-2 focus:ring-primary focus:border-primary outline-none transition-all font-body-sm text-on-surface"
+              placeholder="Filter by occupation name or ANZSCO code"
+              type="text"
+              value={query}
+              onChange={(e) => {
+                setQuery(e.target.value);
+                setPage(0);
+              }}
+            />
           </div>
         </div>
         <div className="overflow-x-auto">
@@ -190,7 +442,11 @@ export default function Rounds() {
             </thead>
             <tbody className="divide-y divide-outline-variant font-body-md text-body-md">
               {pageRows.map((row) => (
-                <tr key={row.occupationId} className="hover:bg-surface-container transition-colors">
+                <tr
+                  key={row.occupationId}
+                  onClick={() => navigate(`/trends?occupation=${row.occupationId}`)}
+                  className="hover:bg-surface-container transition-colors cursor-pointer"
+                >
                   <td className="px-6 py-5 font-semibold text-on-surface">{row.name}</td>
                   <td className="px-6 py-5 text-on-surface-variant">{row.anzsco}</td>
                   <td className="px-6 py-5 text-center">
@@ -218,6 +474,13 @@ export default function Rounds() {
                   </td>
                 </tr>
               ))}
+              {pageRows.length === 0 && (
+                <tr>
+                  <td colSpan={4} className="px-6 py-10 text-center text-on-surface-variant font-body-sm text-body-sm">
+                    No occupations match "{query}"
+                  </td>
+                </tr>
+              )}
             </tbody>
           </table>
         </div>

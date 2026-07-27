@@ -16,39 +16,32 @@ export default function Layout() {
     <div className="min-h-screen flex flex-col bg-background text-on-surface font-body-md">
       <header className="w-full top-0 sticky z-50 bg-surface-container-lowest border-b border-outline-variant">
         <div className="max-w-container-max mx-auto px-margin-mobile md:px-margin-desktop flex items-center justify-between h-16">
-          <div className="flex items-center gap-8">
-            <Link className="font-headline-md text-headline-md font-bold text-primary" to="/">
-              EOITracker
-            </Link>
-            <nav className="hidden md:flex items-center gap-6">
-              {navItems.map((item) => (
-                <NavLink
-                  key={item.to}
-                  to={item.to}
-                  className={({ isActive }) =>
-                    "font-label-md text-label-md pb-1 transition-colors " +
-                    (isActive
-                      ? "text-primary border-b-2 border-primary"
-                      : "text-on-surface-variant hover:text-primary")
-                  }
-                >
-                  {item.label}
-                </NavLink>
-              ))}
-            </nav>
-          </div>
-          <div className="flex items-center gap-4">
-            <button className="hidden md:block font-label-md text-label-md text-primary hover:underline transition-colors">
-              Sign In
-            </button>
-            <button
-              className="md:hidden flex items-center justify-center w-9 h-9 rounded text-on-surface-variant hover:bg-surface-container-low"
-              aria-label={open ? "Close menu" : "Open menu"}
-              onClick={() => setOpen((v) => !v)}
-            >
-              <Icon name={open ? "close" : "menu"} />
-            </button>
-          </div>
+          <Link className="font-headline-md text-headline-md font-bold text-primary" to="/">
+            EOITracker
+          </Link>
+          <nav className="hidden md:flex items-center gap-6">
+            {navItems.map((item) => (
+              <NavLink
+                key={item.to}
+                to={item.to}
+                className={({ isActive }) =>
+                  "font-label-md text-label-md pb-1 border-b-2 transition-colors " +
+                  (isActive
+                    ? "text-primary border-primary"
+                    : "text-on-surface-variant border-transparent hover:text-primary")
+                }
+              >
+                {item.label}
+              </NavLink>
+            ))}
+          </nav>
+          <button
+            className="md:hidden flex items-center justify-center w-9 h-9 rounded text-on-surface-variant hover:bg-surface-container-low"
+            aria-label={open ? "Close menu" : "Open menu"}
+            onClick={() => setOpen((v) => !v)}
+          >
+            <Icon name={open ? "close" : "menu"} />
+          </button>
         </div>
         {open && (
           <nav className="md:hidden border-t border-outline-variant bg-surface-container-lowest px-margin-mobile py-2 flex flex-col">

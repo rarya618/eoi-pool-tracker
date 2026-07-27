@@ -21,9 +21,9 @@ const PRO_RATA_ANZSCO = new Set([
   "233211", // Civil Engineer (pro-rata in some years — verify per program year)
 ]);
 
-async function runPull({ debug = false, skipMonthFilter = false } = {}) {
+async function runPull({ debug = false, skipMonthFilter = false, month = null } = {}) {
   const db = getFirestore();
-  const snapshot = await pullLatestSnapshot({ debug, skipMonthFilter });
+  const snapshot = await pullLatestSnapshot({ debug, skipMonthFilter, month });
 
   if (snapshot.debug) {
     return snapshot;
@@ -109,6 +109,7 @@ export const pullSkillSelectDataNow = onRequest(
       const result = await runPull({
         debug: req.query.debug === "1",
         skipMonthFilter: req.query.skipMonthFilter === "1",
+        month: req.query.month || null,
       });
       res.status(200).json({ ok: true, ...result });
     } catch (err) {
