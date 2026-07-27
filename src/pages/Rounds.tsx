@@ -1,0 +1,253 @@
+import { useMemo, useState } from "react";
+import { useSearchParams } from "react-router-dom";
+import Icon from "../components/Icon";
+import { rounds, latestRound, type RoundResultRow } from "../data/rounds";
+
+type SortKey = "name" | "anzsco" | "cutoff" | "invited";
+type SortDir = "asc" | "desc";
+
+const PAGE_SIZE = 5;
+
+export default function Rounds() {
+  const [params, setParams] = useSearchParams();
+  const roundId = params.get("round") ?? latestRound.id;
+  const round = rounds.find((r) => r.id === roundId) ?? latestRound;
+
+  const [sortKey, setSortKey] = useState<SortKey>("cutoff");
+  const [sortDir, setSortDir] = useState<SortDir>("desc");
+  const [page, setPage] = useState(0);
+
+  function toggleSort(key: SortKey) {
+    if (key === sortKey) {
+      setSortDir((d) => (d === "asc" ? "desc" : "asc"));
+    } else {
+      setSortKey(key);
+      setSortDir(key === "cutoff" ? "desc" : "asc");
+    }
+    setPage(0);
+  }
+
+  const sortedResults = useMemo(() => {
+    const rowsCopy = [...round.results];
+    rowsCopy.sort((a: RoundResultRow, b: RoundResultRow) => {
+      let cmp = 0;
+      if (sortKey === "name") cmp = a.name.localeCompare(b.name);
+      else if (sortKey === "anzsco") cmp = a.anzsco.localeCompare(b.anzsco);
+      else if (sortKey === "cutoff") cmp = a.cutoff - b.cutoff;
+      else if (sortKey === "invited") cmp = Number(a.invited) - Number(b.invited);
+      return sortDir === "asc" ? cmp : -cmp;
+    });
+    return rowsCopy;
+  }, [round, sortKey, sortDir]);
+
+  const pageCount = Math.max(1, Math.ceil(sortedResults.length / PAGE_SIZE));
+  const pageRows = sortedResults.slice(page * PAGE_SIZE, page * PAGE_SIZE + PAGE_SIZE);
+  const invitedCount = round.results.filter((r) => r.invited).length;
+  const roundLabel = new Date(round.date).toLocaleDateString("en-AU", { month: "long", year: "numeric" });
+
+  const columns: { key: SortKey; label: string; center?: boolean }[] = [
+    { key: "name", label: "Occupation Name" },
+    { key: "anzsco", label: "ANZSCO Code" },
+    { key: "cutoff", label: "Minimum Cutoff Score", center: true },
+    { key: "invited", label: "Invitations Issued", center: true },
+  ];
+
+  return (
+    <main className="max-w-container-max mx-auto px-margin-mobile md:px-margin-desktop py-12 w-full">
+      <div className="mb-12">
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
+          <div>
+            <nav className="flex items-center gap-2 text-on-surface-variant mb-4">
+              <span className="font-label-sm text-label-sm">Rounds</span>
+              <Icon name="chevron_right" className="text-sm" />
+              <span className="font-label-sm text-label-sm text-primary">{roundLabel}</span>
+            </nav>
+            <h1 className="font-headline-lg text-headline-lg md:text-display text-on-surface mb-2">
+              Invitation Round: {roundLabel}
+            </h1>
+            <p className="font-body-lg text-body-lg text-on-surface-variant max-w-2xl">
+              Comprehensive breakdown of invitations issued for the {roundLabel}{" "}
+              invitation cycle. Data provided reflects illustrative SkillSelect-style records.
+            </p>
+          </div>
+          <div className="flex flex-col items-start md:items-end gap-3">
+            <select
+              className="h-11 px-4 border border-outline rounded-lg bg-surface-container-lowest form-focus-ring font-label-md text-label-md"
+              value={round.id}
+              onChange={(e) => {
+                setParams({ round: e.target.value });
+                setPage(0);
+              }}
+            >
+              {[...rounds].reverse().map((r) => (
+                <option key={r.id} value={r.id}>
+                  {new Date(r.date).toLocaleDateString("en-AU", { day: "numeric", month: "long", year: "numeric" })} · Subclass {r.subclass}
+                </option>
+              ))}
+            </select>
+            <div className="flex items-center gap-3">
+              <button className="flex items-center gap-2 px-4 py-2 border border-outline text-on-surface font-label-md text-label-md rounded hover:bg-surface-container-low transition-all">
+                <Icon name="download" />
+                Export Data
+              </button>
+              <button className="flex items-center gap-2 px-4 py-2 border border-outline text-on-surface font-label-md text-label-md rounded hover:bg-surface-container-low transition-all">
+                <Icon name="share" />
+                Share
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div className="grid grid-cols-1 md:grid-cols-4 gap-gutter mb-12">
+        <div className="bg-surface-container-lowest border border-outline-variant rounded p-6 flex flex-col justify-between transition-transform hover:-translate-y-0.5 hover:shadow-md">
+          <div>
+            <Icon name="assignment_turned_in" filled className="text-primary mb-4" />
+            <p className="font-label-md text-label-md text-on-surface-variant">Total Invitations Issued</p>
+          </div>
+          <p className="font-headline-lg text-headline-lg text-primary mt-2">{round.totalInvitations.toLocaleString("en-AU")}</p>
+        </div>
+        <div className="bg-surface-container-lowest border border-outline-variant rounded p-6 flex flex-col justify-between transition-transform hover:-translate-y-0.5 hover:shadow-md">
+          <div>
+            <Icon name="trending_up" filled className="text-secondary mb-4" />
+            <p className="font-label-md text-label-md text-on-surface-variant">Average Cutoff Score</p>
+          </div>
+          <p className="font-headline-lg text-headline-lg text-on-surface mt-2">
+            {Math.round(round.results.reduce((sum, r) => sum + r.cutoff, 0) / round.results.length)} Pts
+          </p>
+        </div>
+        <div className="bg-surface-container-lowest border border-outline-variant rounded p-6 flex flex-col justify-between transition-transform hover:-translate-y-0.5 hover:shadow-md">
+          <div>
+            <Icon name="groups" filled className="text-tertiary mb-4" />
+            <p className="font-label-md text-label-md text-on-surface-variant">Occupations Invited</p>
+          </div>
+          <p className="font-headline-lg text-headline-lg text-on-surface mt-2">{invitedCount} / {round.results.length}</p>
+        </div>
+        <div className="bg-surface-container-lowest border border-outline-variant rounded p-6 flex flex-col justify-between relative overflow-hidden transition-transform hover:-translate-y-0.5 hover:shadow-md">
+          <div className="relative z-10">
+            <Icon name="event" filled className="text-error mb-4" />
+            <p className="font-label-md text-label-md text-on-surface-variant">Round Date</p>
+            <p className="font-headline-md text-headline-md text-on-surface mt-2">
+              {new Date(round.date).toLocaleDateString("en-AU", { day: "numeric", month: "long", year: "numeric" })}
+            </p>
+          </div>
+          <div className="absolute -right-4 -bottom-4 opacity-5 rotate-12">
+            <Icon name="description" style={{ fontSize: 120 }} />
+          </div>
+        </div>
+      </div>
+
+      <div className="bg-surface-container-lowest border border-outline-variant rounded overflow-hidden">
+        <div className="p-6 border-b border-outline-variant flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <h2 className="font-headline-sm text-headline-sm text-on-surface">Occupation Breakdown</h2>
+          <div className="flex items-center gap-2 px-3 py-1.5 bg-surface-container-low rounded border border-outline-variant">
+            <span className="font-label-sm text-label-sm text-on-surface-variant">Visa subclass:</span>
+            <span className="font-label-md text-label-md">Subclass {round.subclass}</span>
+          </div>
+        </div>
+        <div className="overflow-x-auto">
+          <table className="w-full text-left border-collapse">
+            <thead className="bg-surface-container-low border-b border-outline-variant">
+              <tr>
+                {columns.map((col) => (
+                  <th
+                    key={col.key}
+                    onClick={() => toggleSort(col.key)}
+                    className="cursor-pointer select-none px-6 py-4 font-label-md text-label-md text-on-surface-variant hover:bg-surface-container-high transition-colors"
+                  >
+                    <div className={"flex items-center gap-2" + (col.center ? " justify-center" : "")}>
+                      {col.label}
+                      <Icon
+                        name={sortKey !== col.key ? "unfold_more" : sortDir === "asc" ? "expand_less" : "expand_more"}
+                        className="text-sm"
+                      />
+                    </div>
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-outline-variant font-body-md text-body-md">
+              {pageRows.map((row) => (
+                <tr key={row.occupationId} className="hover:bg-surface-container transition-colors">
+                  <td className="px-6 py-5 font-semibold text-on-surface">{row.name}</td>
+                  <td className="px-6 py-5 text-on-surface-variant">{row.anzsco}</td>
+                  <td className="px-6 py-5 text-center">
+                    <span
+                      className={
+                        "px-3 py-1 rounded-full font-label-md text-label-md " +
+                        (row.invited
+                          ? "bg-secondary-container text-on-secondary-container"
+                          : "bg-surface-container-highest text-on-surface-variant")
+                      }
+                    >
+                      {row.invited ? row.cutoff : "—"}
+                    </span>
+                  </td>
+                  <td className="px-6 py-5 text-center">
+                    <span
+                      className={
+                        "inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-label-sm font-label-sm " +
+                        (row.invited ? "bg-green-100 text-green-800" : "bg-surface-container-highest text-on-surface-variant")
+                      }
+                    >
+                      <span className={"w-1.5 h-1.5 rounded-full " + (row.invited ? "bg-green-600" : "bg-outline")} />
+                      {row.invited ? "Yes" : "No"}
+                    </span>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <div className="px-6 py-4 bg-surface-container-low border-t border-outline-variant flex items-center justify-between">
+          <p className="font-label-sm text-label-sm text-on-surface-variant">
+            Showing {pageRows.length} of {sortedResults.length} occupations
+          </p>
+          <div className="flex items-center gap-2">
+            <button
+              className="p-1 hover:bg-surface-container-highest rounded transition-colors text-on-surface-variant disabled:opacity-30"
+              disabled={page === 0}
+              onClick={() => setPage((p) => Math.max(0, p - 1))}
+            >
+              <Icon name="chevron_left" />
+            </button>
+            {Array.from({ length: pageCount }, (_, i) => (
+              <button
+                key={i}
+                onClick={() => setPage(i)}
+                className={
+                  "w-8 h-8 flex items-center justify-center rounded text-label-sm font-label-sm transition-colors " +
+                  (i === page ? "bg-primary text-on-primary" : "hover:bg-surface-container-highest text-on-surface")
+                }
+              >
+                {i + 1}
+              </button>
+            ))}
+            <button
+              className="p-1 hover:bg-surface-container-highest rounded transition-colors text-on-surface-variant disabled:opacity-30"
+              disabled={page >= pageCount - 1}
+              onClick={() => setPage((p) => Math.min(pageCount - 1, p + 1))}
+            >
+              <Icon name="chevron_right" />
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div className="mt-8 p-6 bg-surface-container-low border border-outline-variant rounded flex items-start gap-4">
+        <Icon name="info" className="text-on-surface-variant mt-0.5" />
+        <div>
+          <p className="font-body-sm text-body-sm text-on-surface-variant leading-relaxed">
+            The data displayed above is an illustrative sample dataset shaped
+            like SkillSelect round results. Real migration policies and
+            invitation thresholds can change rapidly — this table is for
+            research purposes only and does not constitute migration advice.
+          </p>
+          <p className="font-label-md text-label-md text-on-surface-variant mt-4">
+            Source: <span className="text-primary font-bold">Department of Home Affairs SkillSelect</span>
+          </p>
+        </div>
+      </div>
+    </main>
+  );
+}
