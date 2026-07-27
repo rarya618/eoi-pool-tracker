@@ -1,6 +1,9 @@
 import type { Occupation } from "../data/occupations";
 
 export function occupationOutlook(occ: Occupation): string {
+  if (occ.history.length === 0) {
+    return `No round history is available yet for ${occ.name}.`;
+  }
   const latest = occ.history[occ.history.length - 1];
   const first = occ.history[0];
   const delta = latest.cutoff - first.cutoff;

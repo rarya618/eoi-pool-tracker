@@ -21,6 +21,9 @@ npm run build
 
 ## Data
 
-`src/data/occupations.ts` and `src/data/rounds.ts` currently ship an
-illustrative sample dataset shaped like published SkillSelect round results.
-Swap in a live data source before treating any figures as authoritative.
+The frontend reads live occupation and round data from Firestore
+(`src/lib/data.ts`, `src/lib/firebase.ts`). Firestore is populated monthly by
+the `pullSkillSelectData` Cloud Function (`functions/`), which pulls directly
+from the Department of Employment's public SkillSelect EOI Data dashboard.
+`src/data/occupations.ts` and `src/data/rounds.ts` now hold only the shared
+TypeScript types.

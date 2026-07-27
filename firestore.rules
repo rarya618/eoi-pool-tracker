@@ -1,0 +1,27 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Public, read-only reference data. Writes only ever come from the
+    // scheduled Cloud Function via the Admin SDK, which bypasses these
+    // rules entirely — so no client write path is granted here.
+    match /occupations/{anzsco} {
+      allow read: if true;
+      allow write: if false;
+
+      match /history/{entryId} {
+        allow read: if true;
+        allow write: if false;
+      }
+    }
+
+    match /rounds/{roundId} {
+      allow read: if true;
+      allow write: if false;
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

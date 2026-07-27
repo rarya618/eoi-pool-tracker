@@ -1,16 +1,19 @@
 import { useMemo, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import Icon from "../components/Icon";
-import { rounds, latestRound, type RoundResultRow } from "../data/rounds";
+import { type RoundResultRow } from "../data/rounds";
+import { useAppData } from "../lib/data";
 
 type SortKey = "name" | "anzsco" | "cutoff" | "invited";
 type SortDir = "asc" | "desc";
 
-const PAGE_SIZE = 5;
+const PAGE_SIZE = 10;
 
 export default function Rounds() {
+  const { rounds, loading } = useAppData();
   const [params, setParams] = useSearchParams();
-  const roundId = params.get("round") ?? latestRound.id;
+  const latestRound = rounds[rounds.length - 1];
+  const roundId = params.get("round") ?? latestRound?.id;
   const round = rounds.find((r) => r.id === roundId) ?? latestRound;
 
   const [sortKey, setSortKey] = useState<SortKey>("cutoff");
@@ -28,6 +31,7 @@ export default function Rounds() {
   }
 
   const sortedResults = useMemo(() => {
+    if (!round) return [];
     const rowsCopy = [...round.results];
     rowsCopy.sort((a: RoundResultRow, b: RoundResultRow) => {
       let cmp = 0;
@@ -42,8 +46,16 @@ export default function Rounds() {
 
   const pageCount = Math.max(1, Math.ceil(sortedResults.length / PAGE_SIZE));
   const pageRows = sortedResults.slice(page * PAGE_SIZE, page * PAGE_SIZE + PAGE_SIZE);
-  const invitedCount = round.results.filter((r) => r.invited).length;
-  const roundLabel = new Date(round.date).toLocaleDateString("en-AU", { month: "long", year: "numeric" });
+  const invitedResults = round?.results.filter((r) => r.invited) ?? [];
+  const invitedCount = invitedResults.length;
+  const averageCutoff = invitedResults.length
+    ? Math.round(invitedResults.reduce((sum, r) => sum + r.cutoff, 0) / invitedResults.length)
+    : 0;
+  const roundLabel = round
+    ? new Date(round.date).toLocaleDateString("en-AU", { month: "long", year: "numeric" })
+    : loading
+      ? "Loading…"
+      : "No data";
 
   const columns: { key: SortKey; label: string; center?: boolean }[] = [
     { key: "name", label: "Occupation Name" },
@@ -51,6 +63,16 @@ export default function Rounds() {
     { key: "cutoff", label: "Minimum Cutoff Score", center: true },
     { key: "invited", label: "Invitations Issued", center: true },
   ];
+
+  if (!round) {
+    return (
+      <main className="max-w-container-max mx-auto px-margin-mobile md:px-margin-desktop py-12 w-full">
+        <p className="font-body-md text-body-md text-on-surface-variant">
+          {loading ? "Loading round data…" : "No round data available yet."}
+        </p>
+      </main>
+    );
+  }
 
   return (
     <main className="max-w-container-max mx-auto px-margin-mobile md:px-margin-desktop py-12 w-full">
@@ -67,7 +89,7 @@ export default function Rounds() {
             </h1>
             <p className="font-body-lg text-body-lg text-on-surface-variant max-w-2xl">
               Comprehensive breakdown of invitations issued for the {roundLabel}{" "}
-              invitation cycle. Data provided reflects illustrative SkillSelect-style records.
+              invitation cycle, pulled directly from the SkillSelect EOI Data dashboard.
             </p>
           </div>
           <div className="flex flex-col items-start md:items-end gap-3">
@@ -113,7 +135,7 @@ export default function Rounds() {
             <p className="font-label-md text-label-md text-on-surface-variant">Average Cutoff Score</p>
           </div>
           <p className="font-headline-lg text-headline-lg text-on-surface mt-2">
-            {Math.round(round.results.reduce((sum, r) => sum + r.cutoff, 0) / round.results.length)} Pts
+            {averageCutoff} Pts
           </p>
         </div>
         <div className="bg-surface-container-lowest border border-outline-variant rounded p-6 flex flex-col justify-between transition-transform hover:-translate-y-0.5 hover:shadow-md">
@@ -238,8 +260,10 @@ export default function Rounds() {
         <Icon name="info" className="text-on-surface-variant mt-0.5" />
         <div>
           <p className="font-body-sm text-body-sm text-on-surface-variant leading-relaxed">
-            The data displayed above is an illustrative sample dataset shaped
-            like SkillSelect round results. Real migration policies and
+            Cutoff is derived as the minimum score among EOIs with status
+            INVITED for this occupation and subclass in this snapshot month —
+            a close proxy for, but not a literal republish of, the
+            Department's official outcome report. Real migration policies and
             invitation thresholds can change rapidly — this table is for
             research purposes only and does not constitute migration advice.
           </p>

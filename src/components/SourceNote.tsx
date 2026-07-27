@@ -1,6 +1,6 @@
 import Icon from "./Icon";
 
-export default function SourceNote({ sample = true, className = "" }: { sample?: boolean; className?: string }) {
+export default function SourceNote({ sample = false, className = "" }: { sample?: boolean; className?: string }) {
   return (
     <div className={`flex items-center gap-2 text-on-surface-variant font-label-sm text-label-sm ${className}`}>
       <Icon name="info" className="text-[18px]" />

@@ -1,14 +1,16 @@
 import { Link } from "react-router-dom";
 import Icon from "../components/Icon";
 import SourceNote from "../components/SourceNote";
-import { rounds, latestRound } from "../data/rounds";
-import { occupations } from "../data/occupations";
+import { useAppData } from "../lib/data";
 
 export default function Home() {
-  const formattedDate = new Date(latestRound.date).toLocaleDateString("en-AU", {
-    month: "long",
-    year: "numeric",
-  });
+  const { occupations, rounds, loading } = useAppData();
+  const latestRound = rounds[rounds.length - 1];
+  const formattedDate = latestRound
+    ? new Date(latestRound.date).toLocaleDateString("en-AU", { month: "long", year: "numeric" })
+    : loading
+      ? "Loading…"
+      : "Unavailable";
 
   return (
     <>
@@ -43,7 +45,7 @@ export default function Home() {
                 Explore Data
               </Link>
             </div>
-            <SourceNote className="justify-center md:justify-start" />
+            <SourceNote sample={false} className="justify-center md:justify-start" />
           </div>
         </div>
       </section>
