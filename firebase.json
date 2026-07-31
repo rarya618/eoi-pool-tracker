@@ -1,4 +1,14 @@
 {
+  "auth": {
+    "providers": {
+      "emailPassword": true,
+      "googleSignIn": {
+        "oAuthBrandDisplayName": "EOI Tracker",
+        "supportEmail": "russalarya@gmail.com",
+        "authorizedRedirectUris": ["https://eoi-pool-tracker.web.app"]
+      }
+    }
+  },
   "firestore": {
     "database": "(default)",
     "location": "australia-southeast1",

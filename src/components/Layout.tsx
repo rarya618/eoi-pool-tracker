@@ -1,6 +1,7 @@
-import { useState } from "react";
-import { NavLink, Outlet, Link } from "react-router-dom";
+import { useEffect, useRef, useState } from "react";
+import { NavLink, Outlet, Link, useNavigate } from "react-router-dom";
 import Icon from "./Icon";
+import { useAuth } from "../lib/AuthProvider";
 
 const navItems = [
   { to: "/calculator", label: "Calculator" },
@@ -11,6 +12,28 @@ const navItems = [
 
 export default function Layout() {
   const [open, setOpen] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const { user, loading, signOut } = useAuth();
+  const navigate = useNavigate();
+  const menuRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!menuOpen) return;
+    function handleClickOutside(e: MouseEvent) {
+      if (menuRef.current && !menuRef.current.contains(e.target as Node)) {
+        setMenuOpen(false);
+      }
+    }
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, [menuOpen]);
+
+  async function handleSignOut() {
+    setOpen(false);
+    setMenuOpen(false);
+    await signOut();
+    navigate("/");
+  }
 
   return (
     <div className="min-h-screen flex flex-col bg-background text-on-surface font-body-md">
@@ -34,6 +57,44 @@ export default function Layout() {
                 {item.label}
               </NavLink>
             ))}
+            {!loading && (
+              user ? (
+                <div className="relative" ref={menuRef}>
+                  <button
+                    onClick={() => setMenuOpen((v) => !v)}
+                    aria-expanded={menuOpen}
+                    className="flex items-center gap-1 font-label-sm text-label-sm text-on-surface-variant hover:text-primary transition-colors"
+                  >
+                    <span className="truncate max-w-[10rem]">{user.displayName || user.email}</span>
+                    <Icon name={menuOpen ? "expand_less" : "expand_more"} className="text-[20px]" />
+                  </button>
+                  {menuOpen && (
+                    <div className="absolute right-0 top-full mt-2 w-44 bg-surface-container-lowest border border-outline-variant rounded-lg shadow-lg py-1">
+                      <Link
+                        to="/profile"
+                        onClick={() => setMenuOpen(false)}
+                        className="block px-4 py-2 font-label-md text-label-md text-on-surface hover:bg-surface-container-low"
+                      >
+                        Profile
+                      </Link>
+                      <button
+                        onClick={handleSignOut}
+                        className="w-full text-left block px-4 py-2 font-label-md text-label-md text-on-surface hover:bg-surface-container-low"
+                      >
+                        Sign out
+                      </button>
+                    </div>
+                  )}
+                </div>
+              ) : (
+                <Link
+                  to="/account"
+                  className="font-label-md text-label-md px-4 py-2 rounded-lg bg-primary text-on-primary hover:opacity-90 transition-opacity"
+                >
+                  Sign up
+                </Link>
+              )
+            )}
           </nav>
           <button
             className="md:hidden flex items-center justify-center w-9 h-9 rounded text-on-surface-variant hover:bg-surface-container-low"
@@ -58,6 +119,33 @@ export default function Layout() {
                 {item.label}
               </NavLink>
             ))}
+            {!loading && (
+              user ? (
+                <>
+                  <Link
+                    to="/profile"
+                    onClick={() => setOpen(false)}
+                    className="font-label-md text-label-md py-3 text-on-surface-variant"
+                  >
+                    {user.displayName || user.email}
+                  </Link>
+                  <button
+                    onClick={handleSignOut}
+                    className="font-label-md text-label-md py-3 text-left text-on-surface-variant"
+                  >
+                    Sign out
+                  </button>
+                </>
+              ) : (
+                <Link
+                  to="/account"
+                  onClick={() => setOpen(false)}
+                  className="font-label-md text-label-md py-3 text-primary"
+                >
+                  Sign up
+                </Link>
+              )
+            )}
           </nav>
         )}
       </header>
