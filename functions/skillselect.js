@@ -7,6 +7,7 @@
 import Enigma from "enigma.js";
 import schema from "enigma.js/schemas/12.936.0.json" with { type: "json" };
 import WebSocket from "ws";
+import { shapeSnapshot } from "./snapshot.js";
 
 const HOST = "api.dynamic.reports.employment.gov.au";
 const PREFIX = "anonap";
@@ -138,18 +139,6 @@ async function fetchAllRows(app) {
   return rows;
 }
 
-function parseOccupation(raw) {
-  const match = /^(\d{6})\s+(.*)$/.exec(raw ?? "");
-  if (!match) return { anzsco: null, name: raw };
-  return { anzsco: match[1], name: match[2] };
-}
-
-function parseVisaType(raw) {
-  // e.g. "189PTS Points-Tested Stream" -> "189", "491SNR State or Territory Nominated - Regional" -> "491"
-  const match = /^(\d{3})/.exec(raw ?? "");
-  return match ? match[1] : null;
-}
-
 /**
  * Pulls the latest month's EOI snapshot and shapes it into
  * per-occupation / per-visa-subclass cutoff records.
@@ -176,36 +165,7 @@ export async function pullLatestSnapshot({ debug = false, skipMonthFilter = fals
       };
     }
 
-    const byOccupationSubclass = new Map();
-    let totalInvitations = 0;
-
-    for (const row of rawRows) {
-      const { anzsco, name } = parseOccupation(row.occupationRaw);
-      const subclass = parseVisaType(row.visaTypeRaw);
-      if (!anzsco || !subclass) continue;
-      if (!["189", "190", "491"].includes(subclass)) continue;
-
-      const key = `${anzsco}|${subclass}`;
-      if (!byOccupationSubclass.has(key)) {
-        byOccupationSubclass.set(key, { anzsco, name, subclass, minInvitedScore: null, invitedCount: 0 });
-      }
-      const entry = byOccupationSubclass.get(key);
-
-      const isInvited = row.eoiStatus?.toUpperCase() === "INVITED";
-      if (isInvited && row.count > 0) {
-        entry.invitedCount += row.count;
-        totalInvitations += row.count;
-        if (entry.minInvitedScore === null || row.score < entry.minInvitedScore) {
-          entry.minInvitedScore = row.score;
-        }
-      }
-    }
-
-    return {
-      asAtMonth: monthText,
-      totalInvitations,
-      occupations: Array.from(byOccupationSubclass.values()),
-    };
+    return shapeSnapshot(monthText, rawRows);
   } finally {
     await qix.close();
   }
