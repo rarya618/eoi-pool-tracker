@@ -239,8 +239,8 @@ export default function NewPointsForm() {
             <h4 className="font-label-md text-label-md">Comparing scores</h4>
           </div>
           <p className="font-body-sm text-body-sm leading-relaxed">
-            Scores under the new test aren't comparable with past round
-            cutoffs, which used the current test. The {PASS_MARK}-point minimum
+            New scores aren't comparable with past round cutoffs, which used
+            the old test. The {PASS_MARK}-point minimum
             is set separately and could change before July 2027.
           </p>
         </div>

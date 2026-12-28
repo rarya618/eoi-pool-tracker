@@ -2,9 +2,11 @@ import { useEffect, useMemo, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import Icon from "../components/Icon";
 import CutoffLineChart from "../components/CutoffLineChart";
+import NoNewRounds from "../components/NoNewRounds";
 import { searchOccupations, type Occupation, type Subclass } from "../data/occupations";
 import type { Round } from "../data/rounds";
 import { useAppData, useOccupationHistory } from "../lib/data";
+import { scoringForRound, useScoring } from "../lib/scoring";
 import { occupationOutlook, occupationVolatility, averageCutoff } from "../lib/outlook";
 
 const volatilityColor: Record<string, string> = {
@@ -44,7 +46,12 @@ function latestRoundBySubclass(rounds: Round[]): Map<Subclass, Round> {
 }
 
 export default function Trends() {
-  const { occupations, rounds, loading: occupationsLoading } = useAppData();
+  const { occupations, rounds: allRounds, loading: occupationsLoading } = useAppData();
+  const scoring = useScoring();
+  const rounds = useMemo(
+    () => allRounds.filter((r) => scoringForRound(r.date) === scoring),
+    [allRounds, scoring],
+  );
   const [params, setParams] = useSearchParams();
   const [query, setQuery] = useState("");
   const [subclass, setSubclass] = useState<Subclass | null>(null);
@@ -57,7 +64,11 @@ export default function Trends() {
   const selectedId = params.get("occupation");
   const selected = occupations.find((o) => o.id === selectedId);
 
-  const { history, loading: historyLoading } = useOccupationHistory(selected?.anzsco);
+  const { history: allHistory, loading: historyLoading } = useOccupationHistory(selected?.anzsco);
+  const history = useMemo(
+    () => allHistory.filter((h) => scoringForRound(h.date) === scoring),
+    [allHistory, scoring],
+  );
 
   const availableSubclasses = useMemo(
     () => SUBCLASS_PRIORITY.filter((sc) => history.some((h) => h.subclass === sc)),
@@ -142,6 +153,7 @@ export default function Trends() {
 
   return (
     <main className="max-w-container-max mx-auto px-margin-mobile md:px-margin-desktop py-12">
+      {scoring === "new" && rounds.length === 0 && allRounds.length > 0 && <NoNewRounds />}
       <div className="mb-12">
         <div className="relative w-full max-w-3xl">
           <Icon name="search" className="absolute left-4 top-1/2 -translate-y-1/2 text-outline" />
@@ -356,7 +368,7 @@ export default function Trends() {
               </div>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            {filteredHistory.length > 0 && <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div className="bg-surface-container-low p-6 rounded-lg border border-outline-variant">
                 <h4 className="font-label-md text-label-md text-outline mb-2">Average Points</h4>
                 <div className="flex items-baseline gap-2">
@@ -373,7 +385,7 @@ export default function Trends() {
                   </span>
                 </div>
               </div>
-            </div>
+            </div>}
           </div>
 
           <aside className="lg:col-span-4 space-y-6">
@@ -400,13 +412,13 @@ export default function Trends() {
               </div>
               <div className="mt-8 space-y-3">
                 <button
-                  onClick={() => navigate("/calculator")}
+                  onClick={() => navigate(`/${scoring}/calculator`)}
                   className="w-full py-3 bg-primary text-on-primary rounded font-label-md text-label-md hover:bg-primary-container transition-colors active:opacity-80"
                 >
                   Calculate Your Points
                 </button>
                 <button
-                  onClick={() => navigate("/rounds")}
+                  onClick={() => navigate(`/${scoring}/rounds`)}
                   className="w-full py-3 border border-outline text-on-surface rounded font-label-md text-label-md hover:bg-surface-container transition-colors"
                 >
                   See Round Results
