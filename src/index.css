@@ -91,11 +91,11 @@
   }
 
   .button-solid {
-    @apply button bg-shell text-white hover:bg-shell-deep;
+    @apply button bg-shell text-white enabled:hover:bg-shell-deep [&:is(a)]:hover:bg-shell-deep;
   }
 
   .button-line {
-    @apply button border-[1.5px] border-edge bg-white text-shell hover:border-shell hover:bg-empty;
+    @apply button border-[1.5px] border-edge bg-white text-shell enabled:hover:border-shell enabled:hover:bg-empty [&:is(a)]:hover:border-shell [&:is(a)]:hover:bg-empty;
   }
 
   /* Fine engraved lines in the current text colour, over the element's fill. */

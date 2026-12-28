@@ -56,8 +56,8 @@ export default function About() {
           <p>
             Some occupations, typically in accounting, ICT and engineering, have an annual ceiling that is split across
             the program year. Their invitations often cluster in a few rounds, and scores tend to rise as the ceiling
-            gets close. Other occupations are invited whenever an EOI clears the minimum points, subject to occupation
-            ceilings.
+            gets close. Other occupations aren't spread this way, but they still have ceilings, and meeting the minimum
+            points doesn't guarantee an invitation.
           </p>
         </Section>
 
