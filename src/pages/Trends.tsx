@@ -13,7 +13,7 @@ import { SUBCLASSES, formatMonth, latestByOccupation, latestInvited, summarise }
 import { useAppData, useOccupationHistory } from "../lib/data";
 import { applyPlan, oldGains } from "../lib/gains";
 import { usePlanner } from "../lib/planner";
-import { calculatePoints, type Nomination } from "../lib/points";
+import { calculatePoints, type Nomination, type CalculatorInputs } from "../lib/points";
 import { scoringForRound, useScoring } from "../lib/scoring";
 import { usePageTitle } from "../lib/usePageTitle";
 import { useTable } from "../lib/useTable";
@@ -203,13 +203,15 @@ function OccupationDetail({ occupation }: { occupation: Occupation }) {
   const summary = summarise(points);
   const similar = similarOccupations(occupations, occupation);
 
-  // Nomination points depend on the visa, so score the planned answers for this one.
+  // Nomination points depend on the visa, so score the planner's answers for this one.
   const { inputs, plan, edited } = planner.old;
-  const planned = applyPlan(inputs, oldGains(inputs, plan), plan);
-  const score =
-    scoring === "old" && edited
-      ? calculatePoints({ ...planned, nomination: `subclass_${subclass}` as Nomination }).total
-      : undefined;
+  const totalFor = (answers: CalculatorInputs) =>
+    calculatePoints({ ...answers, nomination: `subclass_${subclass}` as Nomination }).total;
+  const compare = scoring === "old" && edited;
+  const tooOld = inputs.ageBracket === "45+";
+  const total = totalFor(applyPlan(inputs, oldGains(inputs, plan), plan));
+  const withSteps = total !== totalFor(inputs);
+  const score = compare && !tooOld ? total : undefined;
 
   function planFor() {
     setPlanner((p) => ({ ...p, occupationId: occupation.id }));
@@ -276,12 +278,17 @@ function OccupationDetail({ occupation }: { occupation: Occupation }) {
             )}
 
             <div className="mt-8">
-              <CutoffBars points={points} score={score} height={220} />
+              <CutoffBars points={points} score={score} withSteps={withSteps} height={220} />
             </div>
-            {score !== undefined && (
+            {compare && (
               <p className="mt-3 max-w-[70ch] text-sm leading-relaxed text-muted">
-                Your {score} comes from the planner, worked out for subclass {subclass}. Reaching a past score doesn't
-                guarantee an invitation.
+                {tooOld
+                  ? "Your planner answers say you'll be 45 or older. You must be under 45 when invited, so your score isn't compared here."
+                  : `${
+                      withSteps
+                        ? `Your plan's ${total} includes the steps you're trying in the planner`
+                        : `Your ${total} comes from the planner`
+                    }, worked out for subclass ${subclass}. Reaching a past score doesn't guarantee an invitation.`}
               </p>
             )}
 
