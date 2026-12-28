@@ -12,9 +12,9 @@ const NEW_TEST_START = new Date("2027-07-01T00:00:00+10:00");
 // Revisit once Home Affairs shows how it reports those rounds.
 const FIRST_NEW_ROUND = "2027-07-01";
 
-export const scoringOptions: { value: Scoring; label: string; hint: string }[] = [
-  { value: "old", label: "Old scoring", hint: "Visa lodged by 30 June 2027" },
-  { value: "new", label: "New scoring", hint: "Visa lodged from 1 July 2027" },
+export const scoringOptions: { value: Scoring; label: string }[] = [
+  { value: "old", label: "Lodging by 30 June 2027" },
+  { value: "new", label: "From 1 July 2027" },
 ];
 
 export function isScoring(value: string | undefined): value is Scoring {
