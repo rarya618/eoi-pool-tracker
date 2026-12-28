@@ -184,3 +184,7 @@ function nextBirthday<T extends string>(options: { value: T; points: number }[],
 
 export const oldBirthday = (age: AgeBracket) => nextBirthday(ageOptions, age);
 export const newBirthday = (age: Age2027) => nextBirthday(ageOptions2027, age);
+
+export function formatRange({ min, max }: Range): string {
+  return min === max ? String(min) : `${min}–${max}`;
+}
