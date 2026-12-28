@@ -90,11 +90,13 @@ export function useLoadAppData(): AppData {
   return state;
 }
 
-export function useOccupationHistory(anzsco: string | undefined): { history: Occupation["history"]; loading: boolean } {
+export function useOccupationHistory(anzsco: string | undefined): { history: Occupation["history"]; loading: boolean; failed: boolean } {
   const [history, setHistory] = useState<Occupation["history"]>([]);
   const [loading, setLoading] = useState(true);
+  const [failed, setFailed] = useState(false);
 
   useEffect(() => {
+    setFailed(false);
     if (!anzsco) {
       setHistory([]);
       setLoading(false);
@@ -102,6 +104,7 @@ export function useOccupationHistory(anzsco: string | undefined): { history: Occ
     }
 
     let cancelled = false;
+    setHistory([]);
     setLoading(true);
 
     async function load() {
@@ -115,6 +118,7 @@ export function useOccupationHistory(anzsco: string | undefined): { history: Occ
             subclass: data.subclass as Subclass,
             cutoff: (data.cutoff as number | null) ?? 0,
             invited: Boolean(data.invited),
+            invitedCount: (data.invitedCount as number | null) ?? 0,
           };
         })
         .sort((a, b) => a.date.localeCompare(b.date));
@@ -125,11 +129,15 @@ export function useOccupationHistory(anzsco: string | undefined): { history: Occ
       }
     }
 
-    load();
+    load().catch(() => {
+      if (cancelled) return;
+      setFailed(true);
+      setLoading(false);
+    });
     return () => {
       cancelled = true;
     };
   }, [anzsco]);
 
-  return { history, loading };
+  return { history, loading, failed };
 }
