@@ -1,6 +1,6 @@
-# EOI Pool Tracker
+# Visa Points
 
-Community-built Expression of Interest (EOI) pool tracker for Australian subclass 189, 190 and 491 skilled migration, live at [eoi-pool-tracker.web.app](https://eoi-pool-tracker.web.app).
+A points planner for Australian skilled visas (subclass 189, 190 and 491), with past SkillSelect invitation rounds, live at [eoi-pool-tracker.web.app](https://eoi-pool-tracker.web.app).
 
 Free, independent and ad-free. Not affiliated with the Department of Home Affairs and not migration advice.
 
