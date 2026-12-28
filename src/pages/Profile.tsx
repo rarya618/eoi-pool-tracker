@@ -88,7 +88,7 @@ export default function Profile() {
             </p>
           )}
           {saved && !error && (
-            <p className="font-semibold text-education" role="status">
+            <p className="font-semibold text-ink" role="status">
               Saved
             </p>
           )}
