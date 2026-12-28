@@ -22,7 +22,8 @@ export default function About() {
             Round results and occupation cutoffs are ordinarily sourced from
             the Department of Home Affairs' SkillSelect reporting. The points
             calculator mirrors the factors published in the Australian
-            General Skilled Migration points table.
+            General Skilled Migration points table, including the new table
+            for applications lodged from 1 July 2027.
           </p>
           <SourceNote />
         </section>
