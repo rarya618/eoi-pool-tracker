@@ -18,7 +18,7 @@ A free tool that estimates a person's points for subclasses 189, 190 and 491 und
 
 ## Positioning
 
-It scores the same person under both the old and new points tests, and sets the old-test score beside real monthly cutoffs for their exact occupation.
+It leads with the new points test. The old test's calculator, occupations and rounds are kept together in one section, where an old-test score sits beside real monthly cutoffs for the person's exact occupation. That section can be removed once the old test stops mattering, after 30 June 2027.
 
 ## Operating Context
 

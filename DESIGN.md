@@ -177,7 +177,7 @@ A plum shell on pale lilac, with strong colour kept for the points factors.
 ### Primary
 
 - **Plum shell** (`shell`, #43154f): the top bar, solid buttons, links, selected options and native checkboxes. It also marks a step that has been added.
-- **Deep plum** (`shell-deep`, #2f0d38): solid-button hover and the track of the lodgement-date switch.
+- **Deep plum** (`shell-deep`, #2f0d38): solid-button hover and the old test bar.
 - **Pale plum text** (`shell-text`, #e6d0ec): unselected text on the shell.
 - **Note gold** (`gold`, #f0b417): the current-page marker and focus ring inside the top bar only.
 
@@ -314,7 +314,7 @@ Plum, semibold, with a 1px underline in `edge` set 4px below the text. On hover 
 ### Navigation
 
 - **Top bar:** at least 64px high, white semibold text for the current page and pale plum for the rest. From 1024px the current page has a 4px gold line along the bottom. Below that, links sit behind a Menu button and the current one has a 3px gold underline.
-- **Lodgement-date switch:** a deep-plum track with a white selected option. It appears only on the planner, occupations and rounds pages, and keeps the person's place when they switch.
+- **Old test bar:** a deep-plum band under the top bar on every `/old` page. It names the old test and who it applies to, and links its three pages. The current one is white with plum text. Main navigation shows "Old test" as current.
 - **Subclass switch:** an empty-lilac track with a plum selected option.
 
 ### Answer rows
