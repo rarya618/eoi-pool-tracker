@@ -5,7 +5,7 @@ primary_target: "src/App.tsx"
 related_targets: ["src/pages/Calculator.tsx","src/pages/Trends.tsx","src/pages/Rounds.tsx","src/pages/About.tsx","src/pages/Account.tsx","src/pages/Profile.tsx"]
 ---
 
-# EOI Tracker app
+# Visa Points app
 
 Scope: every route of the app. Mode: Operate.
 Audience: people planning skilled migration months or years ahead.
