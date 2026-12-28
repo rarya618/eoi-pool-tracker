@@ -1,7 +1,6 @@
 import type { ReactNode } from "react";
 import { Link } from "react-router-dom";
 import PageHead from "../components/PageHead";
-import { useScoring } from "../lib/scoring";
 import { usePageTitle } from "../lib/usePageTitle";
 
 function Section({ title, children }: { title: string; children: ReactNode }) {
@@ -15,7 +14,6 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
 
 export default function About() {
   usePageTitle("About");
-  const scoring = useScoring();
   return (
     <>
       <PageHead title="About EOI Tracker">
@@ -36,8 +34,12 @@ export default function About() {
             .
           </p>
           <p>
-            Scores from the two tests can't be compared, so the planner, occupations and rounds are kept separate. The
-            switch at the top of those pages changes between them.
+            Scores from the two tests can't be compared. The planner uses the new test. Every round so far used the old
+            one, so its calculator, occupations and rounds are together under{" "}
+            <Link className="link" to="/old">
+              Old test
+            </Link>
+            .
           </p>
         </Section>
 
@@ -75,7 +77,7 @@ export default function About() {
             advice on your situation, talk to a registered migration agent or an immigration lawyer.
           </p>
           <p>
-            <Link className="button-solid" to={`/${scoring}/calculator`}>
+            <Link className="button-solid" to="/new/calculator">
               Plan your points
             </Link>
           </p>
