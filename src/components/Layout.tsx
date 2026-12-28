@@ -2,19 +2,20 @@ import { useEffect, useRef, useState } from "react";
 import { NavLink, Outlet, Link, useNavigate } from "react-router-dom";
 import Icon from "./Icon";
 import { useAuth } from "../lib/AuthProvider";
-
-const navItems = [
-  { to: "/calculator", label: "Calculator" },
-  { to: "/trends", label: "Trends" },
-  { to: "/rounds", label: "Rounds" },
-  { to: "/about", label: "About" },
-];
+import { useScoring } from "../lib/scoring";
 
 export default function Layout() {
   const [open, setOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const { user, loading, signOut } = useAuth();
   const navigate = useNavigate();
+  const scoring = useScoring();
+  const navItems = [
+    { to: `/${scoring}/calculator`, label: "Calculator" },
+    { to: `/${scoring}/trends`, label: "Trends" },
+    { to: `/${scoring}/rounds`, label: "Rounds" },
+    { to: "/about", label: "About" },
+  ];
   const menuRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -167,9 +168,9 @@ export default function Layout() {
           <div className="grid grid-cols-2 gap-8">
             <div className="flex flex-col gap-3">
               <p className="font-label-md text-label-md font-bold text-on-surface">Navigate</p>
-              <Link className="font-label-sm text-label-sm text-on-surface-variant hover:text-primary transition-colors" to="/calculator">Calculator</Link>
-              <Link className="font-label-sm text-label-sm text-on-surface-variant hover:text-primary transition-colors" to="/trends">Trends</Link>
-              <Link className="font-label-sm text-label-sm text-on-surface-variant hover:text-primary transition-colors" to="/rounds">Rounds</Link>
+              <Link className="font-label-sm text-label-sm text-on-surface-variant hover:text-primary transition-colors" to={`/${scoring}/calculator`}>Calculator</Link>
+              <Link className="font-label-sm text-label-sm text-on-surface-variant hover:text-primary transition-colors" to={`/${scoring}/trends`}>Trends</Link>
+              <Link className="font-label-sm text-label-sm text-on-surface-variant hover:text-primary transition-colors" to={`/${scoring}/rounds`}>Rounds</Link>
             </div>
             <div className="flex flex-col gap-3">
               <p className="font-label-md text-label-md font-bold text-on-surface">About</p>
