@@ -6,6 +6,7 @@ export interface CutoffPoint {
   subclass: Subclass;
   cutoff: number;
   invited: boolean;
+  invitedCount: number;
 }
 
 export interface Occupation {
