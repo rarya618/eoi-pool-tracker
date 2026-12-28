@@ -57,6 +57,7 @@ function oldView(inputs: CalculatorInputs, plan: string[]) {
     plannedTotal: { min: then.total, max: then.total },
     eligible: inputs.ageBracket !== "45+",
     subclass: planned.nomination.slice(-3) as Subclass,
+    visaIsStep: planned.nomination !== inputs.nomination,
   };
 }
 
@@ -74,6 +75,7 @@ function newView(inputs: Inputs2027, plan: string[]) {
     plannedTotal: then.total,
     eligible: now.ageEligible,
     subclass: planned.visa as Subclass,
+    visaIsStep: planned.visa !== inputs.visa,
   };
 }
 
@@ -189,7 +191,7 @@ export default function Calculator() {
               <Comparison
                 scoring={scoring}
                 occupation={occupation}
-                subclass={view.subclass}
+                visa={`subclass ${view.subclass}${view.visaIsStep ? " in your plan" : ""}`}
                 loading={loading || (occupation !== undefined && historyLoading)}
                 failed={Boolean(error) || failed}
                 latest={
@@ -214,13 +216,14 @@ export default function Calculator() {
                 : { at: PASS_MARK, label: `Minimum: ${PASS_MARK}` }
             }
             range={summary ? { min: summary.min, max: summary.max } : undefined}
+            note={
+              summary
+                ? `Lower bar: over the last ${summary.months} months, the lowest invited score ${
+                    summary.min === summary.max ? `was always ${summary.min}` : `ranged from ${summary.min} to ${summary.max}`
+                  }`
+                : undefined
+            }
           />
-          {summary && (
-            <p className="mt-4 text-sm lg:mt-7 lg:text-right">
-              Lower bar: over the last {summary.months} months, the lowest invited score{" "}
-              {summary.min === summary.max ? `was always ${summary.min}` : `ranged from ${summary.min} to ${summary.max}`}
-            </p>
-          )}
           {/* On one column the steps sit below every answer. */}
           <a href="#gains" className="button-solid mt-5 lg:hidden">
             See what could add points
@@ -324,7 +327,11 @@ export default function Calculator() {
               </p>
             ) : (
               <>
-                <CutoffBars points={lastYear} score={view.plannedTotal.min} />
+                <CutoffBars
+                  points={lastYear}
+                  score={view.eligible ? view.plannedTotal.min : undefined}
+                  withSteps={stepCount > 0}
+                />
                 <p className="mt-4 max-w-[60ch] text-sm leading-relaxed text-muted">
                   {newest && !newest.invited && `No one was invited in ${formatMonth(newest.date)}. `}
                   Reaching a past score doesn't guarantee an invitation.{" "}
@@ -344,14 +351,14 @@ export default function Calculator() {
 function Comparison({
   scoring,
   occupation,
-  subclass,
+  visa,
   loading,
   failed,
   latest,
 }: {
   scoring: Scoring;
   occupation: Occupation | undefined;
-  subclass: Subclass;
+  visa: string;
   loading: boolean;
   failed: boolean;
   latest: { date: string; cutoff: number; note: string } | undefined;
@@ -361,7 +368,7 @@ function Comparison({
       <>
         {occupation && (
           <>
-            <b>{occupation.name}</b>, subclass {subclass}
+            <b>{occupation.name}</b>, {visa}
             <br />
           </>
         )}
@@ -384,7 +391,7 @@ function Comparison({
   }
   return (
     <>
-      <b>{occupation.name}</b>, subclass {subclass}
+      <b>{occupation.name}</b>, {visa}
       <br />
       {latest ? (
         <>

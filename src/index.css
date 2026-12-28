@@ -105,52 +105,7 @@
     inset: 0;
     background: currentColor;
     opacity: 0.42;
-    mask: url("/engraving.svg") 0 50% / 640px 100% repeat-x;
-  }
-
-  /* Labels in the score strip hide when their segment is too narrow for them. */
-  .segment-label {
-    container-type: inline-size;
-  }
-
-  .segment-label > * {
-    display: none;
-  }
-
-  @container (min-width: 34px) {
-    .segment-label > .fits-34 {
-      display: block;
-    }
-  }
-
-  @container (min-width: 46px) {
-    .segment-label > .fits-46 {
-      display: block;
-    }
-  }
-
-  @container (min-width: 66px) {
-    .segment-label > .fits-66 {
-      display: block;
-    }
-  }
-
-  @container (min-width: 76px) {
-    .segment-label > .fits-76 {
-      display: block;
-    }
-  }
-
-  @container (min-width: 104px) {
-    .segment-label > .fits-104 {
-      display: block;
-    }
-  }
-
-  @container (min-width: 120px) {
-    .segment-label > .fits-120 {
-      display: block;
-    }
+    mask: url("/engraving.svg") 0 50% / auto 100% repeat-x;
   }
 
   .segment {
