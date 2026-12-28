@@ -1,189 +1,135 @@
 import { useEffect, useRef, useState } from "react";
-import { NavLink, Outlet, Link, useNavigate } from "react-router-dom";
+import { Link, NavLink, Outlet, useLocation, useNavigationType } from "react-router-dom";
 import Icon from "./Icon";
 import { useAuth } from "../lib/AuthProvider";
-import { useScoring } from "../lib/scoring";
+import { isScoring, scoringOptions, useScoring } from "../lib/scoring";
+
+const REPO_URL = "https://github.com/rarya618/eoi-pool-tracker";
 
 export default function Layout() {
-  const [open, setOpen] = useState(false);
-  const [menuOpen, setMenuOpen] = useState(false);
-  const { user, loading, signOut } = useAuth();
-  const navigate = useNavigate();
+  const { user } = useAuth();
+  const { pathname, search } = useLocation();
   const scoring = useScoring();
+
   const navItems = [
-    { to: `/${scoring}/calculator`, label: "Calculator" },
-    { to: `/${scoring}/trends`, label: "Trends" },
+    { to: `/${scoring}/calculator`, label: "Planner" },
+    { to: `/${scoring}/trends`, label: "Occupations" },
     { to: `/${scoring}/rounds`, label: "Rounds" },
     { to: "/about", label: "About" },
+    { to: user ? "/profile" : "/account", label: "Account" },
   ];
-  const menuRef = useRef<HTMLDivElement>(null);
 
+  // Pages under /old and /new differ only by test, so switching keeps your place.
+  const [, first, ...rest] = pathname.split("/");
+  const inScoring = isScoring(first);
+  const place = (inScoring ? rest.join("/") : pathname) + search;
+
+  const [menuAt, setMenuAt] = useState<string | null>(null);
+  const menuOpen = menuAt === pathname;
+
+  // Going back keeps the browser's own scroll position, and switching test or
+  // subclass keeps you where you were.
+  const navigationType = useNavigationType();
+  const params = new URLSearchParams(search);
+  params.delete("subclass");
+  const page = `${inScoring ? rest.join("/") : pathname}?${params}`;
+  const lastPage = useRef(page);
   useEffect(() => {
-    if (!menuOpen) return;
-    function handleClickOutside(e: MouseEvent) {
-      if (menuRef.current && !menuRef.current.contains(e.target as Node)) {
-        setMenuOpen(false);
-      }
-    }
-    document.addEventListener("mousedown", handleClickOutside);
-    return () => document.removeEventListener("mousedown", handleClickOutside);
-  }, [menuOpen]);
-
-  async function handleSignOut() {
-    setOpen(false);
-    setMenuOpen(false);
-    await signOut();
-    navigate("/");
-  }
+    if (lastPage.current === page) return;
+    lastPage.current = page;
+    if (navigationType !== "POP") window.scrollTo(0, 0);
+  }, [page, navigationType]);
 
   return (
-    <div className="min-h-screen flex flex-col bg-background text-on-surface font-body-md">
-      <header className="w-full top-0 sticky z-50 bg-surface-container-lowest border-b border-outline-variant">
-        <div className="max-w-container-max mx-auto px-margin-mobile md:px-margin-desktop flex items-center justify-between h-16">
-          <Link className="font-headline-md text-headline-md font-bold text-primary" to="/">
-            EOITracker
+    <div className="flex min-h-screen flex-col">
+      <a
+        href="#main"
+        className="sr-only focus:not-sr-only focus:absolute focus:left-3 focus:top-3 focus:z-50 focus:rounded-md focus:bg-white focus:px-4 focus:py-2 focus:font-bold focus:text-shell"
+      >
+        Skip to content
+      </a>
+
+      <header className="bg-shell text-white">
+        <div className="page flex min-h-16 flex-wrap items-center gap-x-9 lg:gap-x-5 xl:gap-x-9">
+          <Link to="/" className="flex h-16 items-center text-[21px] font-extrabold [font-stretch:112%] xl:mr-4">
+            EOI Tracker
           </Link>
-          <nav className="hidden md:flex items-center gap-6">
-            {navItems.map((item) => (
-              <NavLink
-                key={item.to}
-                to={item.to}
-                className={({ isActive }) =>
-                  "font-label-md text-label-md pb-1 border-b-2 transition-colors " +
-                  (isActive
-                    ? "text-primary border-primary"
-                    : "text-on-surface-variant border-transparent hover:text-primary")
-                }
-              >
-                {item.label}
-              </NavLink>
-            ))}
-            {!loading && (
-              user ? (
-                <div className="relative" ref={menuRef}>
-                  <button
-                    onClick={() => setMenuOpen((v) => !v)}
-                    aria-expanded={menuOpen}
-                    className="flex items-center gap-1 font-label-sm text-label-sm text-on-surface-variant hover:text-primary transition-colors"
-                  >
-                    <span className="truncate max-w-[10rem]">{user.displayName || user.email}</span>
-                    <Icon name={menuOpen ? "expand_less" : "expand_more"} className="text-[20px]" />
-                  </button>
-                  {menuOpen && (
-                    <div className="absolute right-0 top-full mt-2 w-44 bg-surface-container-lowest border border-outline-variant rounded-lg shadow-lg py-1">
-                      <Link
-                        to="/profile"
-                        onClick={() => setMenuOpen(false)}
-                        className="block px-4 py-2 font-label-md text-label-md text-on-surface hover:bg-surface-container-low"
-                      >
-                        Profile
-                      </Link>
-                      <button
-                        onClick={handleSignOut}
-                        className="w-full text-left block px-4 py-2 font-label-md text-label-md text-on-surface hover:bg-surface-container-low"
-                      >
-                        Sign out
-                      </button>
-                    </div>
-                  )}
-                </div>
-              ) : (
-                <Link
-                  to="/account"
-                  className="font-label-md text-label-md px-4 py-2 rounded-lg bg-primary text-on-primary hover:opacity-90 transition-opacity"
-                >
-                  Sign up
-                </Link>
-              )
-            )}
-          </nav>
+
           <button
-            className="md:hidden flex items-center justify-center w-9 h-9 rounded text-on-surface-variant hover:bg-surface-container-low"
-            aria-label={open ? "Close menu" : "Open menu"}
-            onClick={() => setOpen((v) => !v)}
+            type="button"
+            aria-expanded={menuOpen}
+            aria-controls="site-nav"
+            onClick={() => setMenuAt(menuOpen ? null : pathname)}
+            className="ml-auto flex h-11 items-center gap-2 rounded-md px-2 font-semibold hover:bg-shell-deep lg:hidden"
           >
-            <Icon name={open ? "close" : "menu"} />
+            <Icon name={menuOpen ? "close" : "menu"} />
+            Menu
           </button>
-        </div>
-        {open && (
-          <nav className="md:hidden border-t border-outline-variant bg-surface-container-lowest px-margin-mobile py-2 flex flex-col">
+
+          <nav
+            id="site-nav"
+            aria-label="Main"
+            className={`${menuOpen ? "flex" : "hidden"} order-last w-full flex-col pb-3 lg:order-none lg:flex lg:w-auto lg:flex-row lg:gap-5 lg:pb-0 xl:gap-7`}
+          >
             {navItems.map((item) => (
               <NavLink
-                key={item.to}
+                key={item.label}
                 to={item.to}
-                onClick={() => setOpen(false)}
+                onClick={() => setMenuAt(null)}
                 className={({ isActive }) =>
-                  "font-label-md text-label-md py-3 border-b border-outline-variant last:border-b-0 " +
-                  (isActive ? "text-primary" : "text-on-surface-variant")
+                  `flex h-12 items-center border-gold font-semibold lg:h-16 lg:px-0.5 lg:pt-1 ${
+                    isActive ? "text-white lg:border-b-4" : "text-shell-text hover:text-white lg:border-b-4 lg:border-b-transparent"
+                  }`
                 }
               >
-                {item.label}
+                {({ isActive }) => (
+                  <span className={isActive ? "underline decoration-gold decoration-[3px] underline-offset-8 lg:no-underline" : ""}>
+                    {item.label}
+                  </span>
+                )}
               </NavLink>
             ))}
-            {!loading && (
-              user ? (
-                <>
-                  <Link
-                    to="/profile"
-                    onClick={() => setOpen(false)}
-                    className="font-label-md text-label-md py-3 text-on-surface-variant"
-                  >
-                    {user.displayName || user.email}
-                  </Link>
-                  <button
-                    onClick={handleSignOut}
-                    className="font-label-md text-label-md py-3 text-left text-on-surface-variant"
-                  >
-                    Sign out
-                  </button>
-                </>
-              ) : (
-                <Link
-                  to="/account"
-                  onClick={() => setOpen(false)}
-                  className="font-label-md text-label-md py-3 text-primary"
-                >
-                  Sign up
-                </Link>
-              )
-            )}
           </nav>
-        )}
+
+          {inScoring && (
+            <nav
+              aria-label="When you'll lodge your visa application"
+              className="mb-3 flex w-full rounded-lg bg-shell-deep p-1 lg:mb-0 lg:ml-auto lg:w-auto"
+            >
+              {scoringOptions.map((o) => (
+                <Link
+                  key={o.value}
+                  to={`/${o.value}/${place}`}
+                  aria-current={o.value === scoring ? "true" : undefined}
+                  className={`flex min-h-10 flex-auto items-center justify-center rounded-md px-3 text-center text-[13px] font-semibold leading-tight sm:text-sm lg:px-3 xl:px-4 ${
+                    o.value === scoring ? "bg-white text-shell" : "text-shell-text hover:text-white"
+                  }`}
+                >
+                  {o.label}
+                </Link>
+              ))}
+            </nav>
+          )}
+        </div>
       </header>
 
-      <main className="flex-grow w-full">
+      <main id="main" tabIndex={-1} className="w-full grow outline-none">
         <Outlet />
       </main>
 
-      <footer className="w-full mt-auto bg-surface-container-low border-t border-outline-variant">
-        <div className="max-w-container-max mx-auto px-margin-mobile md:px-margin-desktop py-12 flex flex-col md:flex-row justify-between items-start gap-12">
-          <div className="max-w-sm">
-            <h2 className="font-label-md text-label-md font-bold text-on-surface mb-4">EOI Tracker</h2>
-            <p className="font-body-sm text-body-sm text-on-surface-variant mb-6">
-              Providing clarity for Australian skilled migration hopefuls. Free,
-              independent, non-commercial. Not affiliated with any government
-              agency.
-            </p>
-          </div>
-          <div className="grid grid-cols-2 gap-8">
-            <div className="flex flex-col gap-3">
-              <p className="font-label-md text-label-md font-bold text-on-surface">Navigate</p>
-              <Link className="font-label-sm text-label-sm text-on-surface-variant hover:text-primary transition-colors" to={`/${scoring}/calculator`}>Calculator</Link>
-              <Link className="font-label-sm text-label-sm text-on-surface-variant hover:text-primary transition-colors" to={`/${scoring}/trends`}>Trends</Link>
-              <Link className="font-label-sm text-label-sm text-on-surface-variant hover:text-primary transition-colors" to={`/${scoring}/rounds`}>Rounds</Link>
-            </div>
-            <div className="flex flex-col gap-3">
-              <p className="font-label-md text-label-md font-bold text-on-surface">About</p>
-              <Link className="font-label-sm text-label-sm text-on-surface-variant hover:text-primary transition-colors" to="/about">Methodology</Link>
-              <span className="font-label-sm text-label-sm text-on-surface-variant">SkillSelect data</span>
-            </div>
-          </div>
-        </div>
-        <div className="max-w-container-max mx-auto px-margin-mobile md:px-margin-desktop py-6 border-t border-outline-variant/30">
-          <p className="font-label-sm text-label-sm text-on-surface-variant">
-            © 2026 EOI Tracker. Source: Department of Home Affairs SkillSelect.
-            Not migration advice — always confirm against the official
-            SkillSelect page.
+      <footer className="mt-20 border-t border-line bg-empty">
+        <div className="page flex flex-col gap-4 py-8 text-sm leading-relaxed text-muted md:flex-row md:justify-between md:gap-12">
+          <p className="max-w-[75ch]">
+            A free, independent tool. Not affiliated with any government agency and not migration advice. Always check
+            points and results against the official SkillSelect page. Source: Department of Home Affairs SkillSelect.
+          </p>
+          <p className="flex shrink-0 gap-6">
+            <Link className="link" to="/about">
+              How it works
+            </Link>
+            <a className="link" href={REPO_URL}>
+              Source code
+            </a>
           </p>
         </div>
       </footer>
