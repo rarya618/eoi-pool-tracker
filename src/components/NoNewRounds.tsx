@@ -9,7 +9,7 @@ export default function NoNewRounds() {
       title="No rounds have used the new test yet"
       action={
         <Link className="button-line" to={pathname.replace(/^\/new/, "/old") + search}>
-          See rounds under the old test
+          See old test results
         </Link>
       }
     >
