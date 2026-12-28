@@ -1,5 +1,5 @@
 import { useRef } from "react";
-import { factorFill, factorLabels, factorOrder, factorText, type Factor } from "../lib/factors";
+import { factorFill, factorLabels, factorOrder, factorText, factorTint, type Factor } from "../lib/factors";
 import { formatRange, type FactorPoints } from "../lib/gains";
 import type { Range } from "../lib/points2027";
 import { useWidth } from "../lib/useWidth";
@@ -17,16 +17,6 @@ export interface Marker {
   at: number;
   label: string;
 }
-
-const extraFill: Record<Factor, string> = {
-  age: "bg-[#e3d5e7]",
-  english: "bg-[#d3e0f1]",
-  work: "bg-[#f5d8d1]",
-  education: "bg-[#cde5da]",
-  extra: "bg-[#fcecc4]",
-  partner: "bg-[#f1d6e8]",
-  nomination: "bg-[#cbe2e7]",
-};
 
 function segmentsFor(points: FactorPoints, planned: FactorPoints): Segment[] {
   const base: Segment[] = factorOrder.map((f) => ({
@@ -126,7 +116,7 @@ export default function ScoreStrip({
               key={s.id}
               style={{ width: width(s.points) }}
               className={`segment engraved relative shrink-0 overflow-hidden ${
-                s.extra ? `${extraFill[s.factor]} ${factorText[s.factor]}` : factorFill[s.factor]
+                s.extra ? `${factorTint[s.factor]} ${factorText[s.factor]}` : factorFill[s.factor]
               }`}
             />
           ))}
@@ -134,7 +124,7 @@ export default function ScoreStrip({
 
         <div className="absolute inset-0 flex">
           {segments.map((s, i) => {
-            const fill = s.extra ? extraFill[s.factor] : factorFill[s.factor];
+            const fill = s.extra ? factorTint[s.factor] : factorFill[s.factor];
             const { left, points: showPoints, name: showName } = labels[i];
             return (
               <div
@@ -196,7 +186,7 @@ export default function ScoreStrip({
         <ul className={allLabelled ? "sr-only" : "flex flex-wrap gap-x-5 gap-y-1.5"}>
           {shown.map((s) => (
             <li key={s.id} className="flex items-center gap-1.5">
-              <span className={`h-3 w-3 rounded-sm ${s.extra ? extraFill[s.factor] : factorFill[s.factor]}`} />
+              <span className={`h-3 w-3 rounded-sm ${s.extra ? factorTint[s.factor] : factorFill[s.factor]}`} />
               {factorLabels[s.factor]} <b>{s.label}</b>
             </li>
           ))}

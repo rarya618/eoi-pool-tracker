@@ -10,7 +10,7 @@ import ScoreStrip from "../components/ScoreStrip";
 import type { Occupation, Subclass } from "../data/occupations";
 import { formatMonth, latestInvited, summarise } from "../lib/cutoffs";
 import { useAppData, useOccupationHistory } from "../lib/data";
-import { factorFill, factorOrder } from "../lib/factors";
+import { factorFill, factorOrder, factorTint } from "../lib/factors";
 import {
   applyPlan,
   formatRange,
@@ -197,9 +197,11 @@ export default function Calculator() {
                 latest={
                   latest && {
                     ...latest,
-                    note: view.eligible
-                      ? ` ${gapText(view.plannedTotal.min - latest.cutoff, stepCount > 0)}.`
-                      : "",
+                    note: !view.eligible
+                      ? ""
+                      : edited
+                        ? ` ${gapText(view.plannedTotal.min - latest.cutoff, stepCount > 0)}.`
+                        : " Change the example answers to compare yours.",
                   }
                 }
               />
@@ -329,7 +331,7 @@ export default function Calculator() {
               <>
                 <CutoffBars
                   points={lastYear}
-                  score={view.eligible ? view.plannedTotal.min : undefined}
+                  score={view.eligible && edited ? view.plannedTotal.min : undefined}
                   withSteps={stepCount > 0}
                 />
                 <p className="mt-4 max-w-[60ch] text-sm leading-relaxed text-muted">
@@ -432,7 +434,14 @@ function CompactScore({
             <div
               key={f}
               className={`segment shrink-0 ${factorFill[f]}`}
-              style={{ width: `${(view.plannedPoints[f].min / full) * 100}%` }}
+              style={{ width: `${(view.points[f].min / full) * 100}%` }}
+            />
+          ))}
+          {factorOrder.map((f) => (
+            <div
+              key={f}
+              className={`segment shrink-0 ${factorTint[f]}`}
+              style={{ width: `${((view.plannedPoints[f].max - view.points[f].min) / full) * 100}%` }}
             />
           ))}
         </div>
