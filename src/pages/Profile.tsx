@@ -1,9 +1,14 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { Navigate } from "react-router-dom";
+import { Loading } from "../components/Notice";
+import PageHead from "../components/PageHead";
+import TextField from "../components/TextField";
 import { useAuth } from "../lib/AuthProvider";
+import { usePageTitle } from "../lib/usePageTitle";
 
 export default function Profile() {
-  const { user, loading, updateDisplayName } = useAuth();
+  usePageTitle("Your account");
+  const { user, loading, signOut, updateDisplayName } = useAuth();
   const [firstName, setFirstName] = useState("");
   const [lastName, setLastName] = useState("");
   const [saved, setSaved] = useState(false);
@@ -17,7 +22,13 @@ export default function Profile() {
     setLastName(rest.join(" "));
   }, [user?.displayName]);
 
-  if (loading) return null;
+  if (loading) {
+    return (
+      <div className="page pt-9">
+        <Loading what="your account" />
+      </div>
+    );
+  }
   if (!user) return <Navigate to="/account" replace />;
 
   async function handleSubmit(e: FormEvent) {
@@ -35,64 +46,66 @@ export default function Profile() {
     }
   }
 
-  return (
-    <main className="max-w-container-max mx-auto px-margin-mobile md:px-margin-desktop py-12 flex justify-center">
-      <div className="w-full max-w-sm">
-        <h1 className="font-headline-lg text-headline-lg text-on-surface mb-2">Your profile</h1>
-        <p className="font-body-sm text-body-sm text-on-surface-variant mb-8">{user.email}</p>
+  async function handleSignOut() {
+    setError(null);
+    try {
+      await signOut();
+    } catch {
+      setError("Couldn't sign you out. Please try again.");
+    }
+  }
 
-        <form onSubmit={handleSubmit} className="flex flex-col gap-4">
+  return (
+    <>
+      <PageHead title="Your account">
+        <p className="mt-3 break-words text-muted">Signed in as {user.email}</p>
+      </PageHead>
+
+      <div className="page pt-9">
+        <form onSubmit={handleSubmit} className="flex max-w-md flex-col gap-5">
           <div className="flex gap-4">
-            <div className="flex-1">
-              <label htmlFor="firstName" className="font-label-sm text-label-sm text-on-surface-variant block mb-1">
-                First name
-              </label>
-              <input
-                id="firstName"
-                type="text"
-                required
-                autoComplete="given-name"
-                value={firstName}
-                onChange={(e) => setFirstName(e.target.value)}
-                className="w-full border border-outline-variant rounded-lg px-3 py-2 font-body-md text-body-md text-on-surface bg-surface-container-lowest focus:outline-none focus:ring-2 focus:ring-primary"
-              />
-            </div>
-            <div className="flex-1">
-              <label htmlFor="lastName" className="font-label-sm text-label-sm text-on-surface-variant block mb-1">
-                Last name
-              </label>
-              <input
-                id="lastName"
-                type="text"
-                required
-                autoComplete="family-name"
-                value={lastName}
-                onChange={(e) => setLastName(e.target.value)}
-                className="w-full border border-outline-variant rounded-lg px-3 py-2 font-body-md text-body-md text-on-surface bg-surface-container-lowest focus:outline-none focus:ring-2 focus:ring-primary"
-              />
-            </div>
+            <TextField
+              label="First name"
+              type="text"
+              required
+              autoComplete="given-name"
+              value={firstName}
+              onChange={setFirstName}
+            />
+            <TextField
+              label="Last name"
+              type="text"
+              required
+              autoComplete="family-name"
+              value={lastName}
+              onChange={setLastName}
+            />
           </div>
 
           {error && (
-            <p className="font-body-sm text-body-sm text-error" role="alert">
+            <p className="font-semibold text-error" role="alert">
               {error}
             </p>
           )}
           {saved && !error && (
-            <p className="font-body-sm text-body-sm text-primary" role="status">
-              Saved.
+            <p className="font-semibold text-education" role="status">
+              Saved
             </p>
           )}
 
-          <button
-            type="submit"
-            disabled={submitting}
-            className="w-full bg-primary text-on-primary rounded-lg py-3 font-label-md text-label-md hover:opacity-90 transition-opacity disabled:opacity-50"
-          >
-            Save changes
-          </button>
+          <div className="flex flex-wrap gap-3">
+            <button type="submit" className="button-solid" disabled={submitting}>
+              Save changes
+            </button>
+            <button type="button" className="button-line" onClick={handleSignOut}>
+              Sign out
+            </button>
+          </div>
         </form>
+        <p className="mt-8 max-w-[65ch] text-sm leading-relaxed text-muted">
+          Your account holds your name and email only. Planner answers stay in this browser.
+        </p>
       </div>
-    </main>
+    </>
   );
 }
