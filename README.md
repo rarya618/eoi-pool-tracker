@@ -1,17 +1,17 @@
 # EOI Pool Tracker
 
-Community-built Expression of Interest (EOI) pool tracker for Australian subclass 189 and 190 skilled migration, live at [eoi-pool-tracker.web.app](https://eoi-pool-tracker.web.app).
+Community-built Expression of Interest (EOI) pool tracker for Australian subclass 189, 190 and 491 skilled migration, live at [eoi-pool-tracker.web.app](https://eoi-pool-tracker.web.app).
 
 Free, independent and ad-free. Not affiliated with the Department of Home Affairs and not migration advice.
 
 ## What's in the app
 
-The calculator, rounds and trends pages are split into old scoring (`/old/…`, visas lodged by 30 June 2027) and new scoring (`/new/…`, visas lodged from 1 July 2027). Scores from the two tests aren't comparable. Rounds are assigned to a test by month in `src/lib/scoring.ts`.
+The planner, occupations and rounds pages are split into the old points test (`/old/…`, visas lodged by 30 June 2027) and the new one (`/new/…`, visas lodged from 1 July 2027). Scores from the two tests aren't comparable. Rounds are assigned to a test by month in `src/lib/scoring.ts`.
 
-- **Points calculator (`/old/calculator`, `/new/calculator`):** work out your SkillSelect points score across age, English, employment, education and partner factors. New scoring uses the [new points test](https://www.legislation.gov.au/F2026L01742/asmade/text) for applications lodged from 1 July 2027.
-- **Invitation rounds (`/old/rounds`, `/new/rounds`):** browse historical cutoff points and pool counts by occupation and subclass.
-- **Trends (`/old/trends`, `/new/trends`):** chart how point cutoffs move over time.
-- **Profile & account (`/profile`, `/account`):** optional sign-in (email/password or Google via Firebase Auth) to keep your points and target occupation saved.
+- **Planner (`/old/calculator`, `/new/calculator`):** the home page. Work out your points, see what they're made of, compare them with past lowest invited scores for your occupation, and try steps that would raise them. The new side uses the [new points test](https://www.legislation.gov.au/F2026L01742/asmade/text). Answers are saved in the browser only.
+- **Occupations (`/old/trends`, `/new/trends`):** the latest lowest invited score for every occupation and subclass, with month-by-month history for each.
+- **Rounds (`/old/rounds`, `/new/rounds`):** results for each SkillSelect month, with CSV download.
+- **Account (`/profile`, `/account`):** optional sign-in (email/password or Google via Firebase Auth). It stores a name and email only.
 
 ## Stack
 
