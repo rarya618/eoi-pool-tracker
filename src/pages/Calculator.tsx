@@ -87,8 +87,8 @@ function gapText(gap: number, withSteps: boolean): string {
 }
 
 export default function Calculator() {
-  usePageTitle("Planner");
   const scoring = useScoring();
+  usePageTitle(scoring === "old" ? "Points under the old test" : "Planner");
   const { planner, setPlanner } = usePlanner();
   const { occupations, loading, error } = useAppData();
   const occupation = occupations.find((o) => o.id === planner.occupationId);
@@ -158,7 +158,7 @@ export default function Calculator() {
 
       <section ref={bandRef} aria-label="Your score" className="border-b border-line bg-white pb-6 pt-7">
         <div className="page">
-          <h1 className="sr-only">Points planner</h1>
+          <h1 className="sr-only">{scoring === "old" ? "Points under the old test" : "Points planner"}</h1>
           <div className="flex flex-col gap-x-8 gap-y-5 lg:flex-row lg:items-end">
             <div className="flex flex-wrap items-end gap-x-5 gap-y-3" aria-live="polite">
               <p className="figure whitespace-nowrap text-[clamp(50px,16.4vw,64px)] md:text-[92px]">{formatRange(view.total)}</p>
@@ -256,25 +256,26 @@ export default function Calculator() {
             )}
           </div>
 
-          <Row
-            id="occupation"
-            label="Occupation"
-            hint={
-              error
-                ? "Couldn't load occupations. Your points still work. Reload the page to try again."
-                : scoring === "new"
-                  ? "Doesn't change your points."
-                  : "Doesn't change your points. It shows where past scores fell."
-            }
-          >
-            <OccupationPicker
+          {/* Only the old test has rounds to compare an occupation with. */}
+          {scoring === "old" && (
+            <Row
               id="occupation"
-              occupations={occupations}
-              selected={occupation}
-              loading={loading}
-              onChange={(o) => setPlanner((p) => ({ ...p, occupationId: o?.id ?? null }))}
-            />
-          </Row>
+              label="Occupation"
+              hint={
+                error
+                  ? "Couldn't load occupations. Your points still work. Reload the page to try again."
+                  : "Doesn't change your points. It shows where past scores fell."
+              }
+            >
+              <OccupationPicker
+                id="occupation"
+                occupations={occupations}
+                selected={occupation}
+                loading={loading}
+                onChange={(o) => setPlanner((p) => ({ ...p, occupationId: o?.id ?? null }))}
+              />
+            </Row>
+          )}
 
           {scoring === "old" ? (
             <OldAnswers inputs={planner.old.inputs} onChange={changeOld} />
@@ -305,8 +306,11 @@ export default function Calculator() {
             </h2>
             {scoring === "new" ? (
               <p className="max-w-[60ch] leading-relaxed text-muted">
-                There haven't been any yet. Past rounds used the old test, so those scores can't be compared with this
-                one. The {PASS_MARK}-point minimum is set separately and could change before July 2027.
+                There haven't been any yet. The {PASS_MARK}-point minimum is set separately and could change before
+                July 2027. Past rounds used the old test, so their scores can't be compared with this one.{" "}
+                <Link className="link" to="/old/trends">
+                  See old test results
+                </Link>
               </p>
             ) : !occupation ? (
               <p className="max-w-[60ch] leading-relaxed text-muted">
@@ -368,13 +372,12 @@ function Comparison({
   if (scoring === "new") {
     return (
       <>
-        {occupation && (
-          <>
-            <b>{occupation.name}</b>, {visa}
-            <br />
-          </>
-        )}
-        No rounds have used this test yet
+        For visas lodged from 1 July 2027
+        <br />
+        Lodging before then?{" "}
+        <Link className="link" to="/old/calculator">
+          Use the old test
+        </Link>
       </>
     );
   }
