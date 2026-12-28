@@ -23,7 +23,9 @@ export default function About() {
             the Department of Home Affairs' SkillSelect reporting. The points
             calculator mirrors the factors published in the Australian
             General Skilled Migration points table, including the new table
-            for applications lodged from 1 July 2027.
+            for applications lodged from 1 July 2027. Scores from the two
+            tables aren't comparable, so the calculator, trends and rounds
+            are split into old and new scoring.
           </p>
           <SourceNote />
         </section>
