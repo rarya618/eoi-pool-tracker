@@ -1,7 +1,9 @@
 import { useState, type FormEvent } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "../lib/AuthProvider";
-import Icon from "../components/Icon";
+import PageHead from "../components/PageHead";
+import TextField from "../components/TextField";
+import { usePageTitle } from "../lib/usePageTitle";
 
 function friendlyError(code: string): string {
   switch (code) {
@@ -26,6 +28,8 @@ function friendlyError(code: string): string {
 
 export default function Account() {
   const [mode, setMode] = useState<"signup" | "login">("signup");
+  const signingUp = mode === "signup";
+  usePageTitle(signingUp ? "Create an account" : "Log in");
   const [firstName, setFirstName] = useState("");
   const [lastName, setLastName] = useState("");
   const [email, setEmail] = useState("");
@@ -40,14 +44,14 @@ export default function Account() {
     e.preventDefault();
     setError(null);
 
-    if (mode === "signup" && password !== confirmPassword) {
+    if (signingUp && password !== confirmPassword) {
       setError(friendlyError("auth/passwords-do-not-match"));
       return;
     }
 
     setSubmitting(true);
     try {
-      if (mode === "signup") {
+      if (signingUp) {
         await signUp(email, password, firstName, lastName);
       } else {
         await signIn(email, password);
@@ -75,163 +79,91 @@ export default function Account() {
     }
   }
 
+  function switchMode() {
+    setMode(signingUp ? "login" : "signup");
+    setError(null);
+    setConfirmPassword("");
+  }
+
   return (
-    <main className="max-w-container-max mx-auto px-margin-mobile md:px-margin-desktop py-12 flex justify-center">
-      <div className="w-full max-w-sm">
-        <h1 className="font-headline-lg text-headline-lg text-on-surface mb-2">
-          {mode === "signup" ? "Create an account" : "Log in"}
-        </h1>
-        <p className="font-body-sm text-body-sm text-on-surface-variant mb-8">
-          {mode === "signup"
-            ? "Sign up to save your progress on EOI Tracker."
-            : "Welcome back."}
+    <>
+      <PageHead title={signingUp ? "Create an account" : "Log in"}>
+        <p className="mt-3 max-w-[65ch] leading-relaxed text-muted">
+          You don't need an account to use anything here. It holds your name and email only. Your planner answers stay in
+          this browser either way.
         </p>
+      </PageHead>
 
-        <button
-          type="button"
-          onClick={handleGoogle}
-          disabled={submitting}
-          className="w-full flex items-center justify-center gap-3 border border-outline-variant rounded-lg py-3 mb-6 font-label-md text-label-md text-on-surface hover:bg-surface-container-low transition-colors disabled:opacity-50"
-        >
-          <Icon name="account_circle" />
-          Continue with Google
-        </button>
+      <div className="page pt-9">
+        <div className="max-w-md">
+          <button type="button" className="button-line w-full" onClick={handleGoogle} disabled={submitting}>
+            Continue with Google
+          </button>
+          <h2 className="mb-4 mt-9 text-lg font-bold">Or use your email</h2>
 
-        <div className="flex items-center gap-3 mb-6">
-          <div className="h-px flex-grow bg-outline-variant" />
-          <span className="font-label-sm text-label-sm text-on-surface-variant">or</span>
-          <div className="h-px flex-grow bg-outline-variant" />
-        </div>
-
-        <form onSubmit={handleSubmit} className="flex flex-col gap-4">
-          {mode === "signup" && (
-            <div className="flex gap-4">
-              <div className="flex-1">
-                <label htmlFor="firstName" className="font-label-sm text-label-sm text-on-surface-variant block mb-1">
-                  First name
-                </label>
-                <input
-                  id="firstName"
+          <form onSubmit={handleSubmit} className="flex flex-col gap-5">
+            {signingUp && (
+              <div className="flex gap-4">
+                <TextField
+                  label="First name"
                   type="text"
                   required
                   autoComplete="given-name"
                   value={firstName}
-                  onChange={(e) => setFirstName(e.target.value)}
-                  className="w-full border border-outline-variant rounded-lg px-3 py-2 font-body-md text-body-md text-on-surface bg-surface-container-lowest focus:outline-none focus:ring-2 focus:ring-primary"
+                  onChange={setFirstName}
                 />
-              </div>
-              <div className="flex-1">
-                <label htmlFor="lastName" className="font-label-sm text-label-sm text-on-surface-variant block mb-1">
-                  Last name
-                </label>
-                <input
-                  id="lastName"
+                <TextField
+                  label="Last name"
                   type="text"
                   required
                   autoComplete="family-name"
                   value={lastName}
-                  onChange={(e) => setLastName(e.target.value)}
-                  className="w-full border border-outline-variant rounded-lg px-3 py-2 font-body-md text-body-md text-on-surface bg-surface-container-lowest focus:outline-none focus:ring-2 focus:ring-primary"
+                  onChange={setLastName}
                 />
               </div>
-            </div>
-          )}
-          <div>
-            <label htmlFor="email" className="font-label-sm text-label-sm text-on-surface-variant block mb-1">
-              Email
-            </label>
-            <input
-              id="email"
-              type="email"
-              required
-              autoComplete="email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              className="w-full border border-outline-variant rounded-lg px-3 py-2 font-body-md text-body-md text-on-surface bg-surface-container-lowest focus:outline-none focus:ring-2 focus:ring-primary"
-            />
-          </div>
-          <div>
-            <label htmlFor="password" className="font-label-sm text-label-sm text-on-surface-variant block mb-1">
-              Password
-            </label>
-            <input
-              id="password"
+            )}
+            <TextField label="Email" type="email" required autoComplete="email" value={email} onChange={setEmail} />
+            <TextField
+              label="Password"
+              hint={signingUp ? "At least 6 characters." : undefined}
               type="password"
               required
               minLength={6}
-              autoComplete={mode === "signup" ? "new-password" : "current-password"}
+              autoComplete={signingUp ? "new-password" : "current-password"}
               value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              className="w-full border border-outline-variant rounded-lg px-3 py-2 font-body-md text-body-md text-on-surface bg-surface-container-lowest focus:outline-none focus:ring-2 focus:ring-primary"
+              onChange={setPassword}
             />
-          </div>
-
-          {mode === "signup" && (
-            <div>
-              <label htmlFor="confirmPassword" className="font-label-sm text-label-sm text-on-surface-variant block mb-1">
-                Confirm password
-              </label>
-              <input
-                id="confirmPassword"
+            {signingUp && (
+              <TextField
+                label="Confirm password"
                 type="password"
                 required
                 minLength={6}
                 autoComplete="new-password"
                 value={confirmPassword}
-                onChange={(e) => setConfirmPassword(e.target.value)}
-                className="w-full border border-outline-variant rounded-lg px-3 py-2 font-body-md text-body-md text-on-surface bg-surface-container-lowest focus:outline-none focus:ring-2 focus:ring-primary"
+                onChange={setConfirmPassword}
               />
-            </div>
-          )}
+            )}
 
-          {error && (
-            <p className="font-body-sm text-body-sm text-error" role="alert">
-              {error}
-            </p>
-          )}
+            {error && (
+              <p className="font-semibold text-error" role="alert">
+                {error}
+              </p>
+            )}
 
-          <button
-            type="submit"
-            disabled={submitting}
-            className="w-full bg-primary text-on-primary rounded-lg py-3 font-label-md text-label-md hover:opacity-90 transition-opacity disabled:opacity-50"
-          >
-            {mode === "signup" ? "Create account" : "Log in"}
-          </button>
-        </form>
+            <button type="submit" className="button-solid" disabled={submitting}>
+              {signingUp ? "Create account" : "Log in"}
+            </button>
+          </form>
 
-        <p className="font-body-sm text-body-sm text-on-surface-variant mt-6 text-center">
-          {mode === "signup" ? (
-            <>
-              Already have an account?{" "}
-              <button
-                type="button"
-                className="text-primary font-label-sm text-label-sm hover:underline"
-                onClick={() => {
-                  setMode("login");
-                  setError(null);
-                  setConfirmPassword("");
-                }}
-              >
-                Log in
-              </button>
-            </>
-          ) : (
-            <>
-              Don't have an account?{" "}
-              <button
-                type="button"
-                className="text-primary font-label-sm text-label-sm hover:underline"
-                onClick={() => {
-                  setMode("signup");
-                  setError(null);
-                }}
-              >
-                Sign up
-              </button>
-            </>
-          )}
-        </p>
+          <p className="mt-6">
+            {signingUp ? "Already have an account?" : "Don't have an account?"}{" "}
+            <button type="button" className="link min-h-11" onClick={switchMode}>
+              {signingUp ? "Log in" : "Create one"}
+            </button>
+          </p>
+        </div>
       </div>
-    </main>
+    </>
   );
 }

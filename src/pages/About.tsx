@@ -1,70 +1,86 @@
-import Icon from "../components/Icon";
-import SourceNote from "../components/SourceNote";
+import type { ReactNode } from "react";
+import { Link } from "react-router-dom";
+import PageHead from "../components/PageHead";
+import { useScoring } from "../lib/scoring";
+import { usePageTitle } from "../lib/usePageTitle";
+
+function Section({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <section className="grid gap-x-14 gap-y-3 border-t border-line py-9 first:border-0 md:grid-cols-[260px_minmax(0,68ch)]">
+      <h2 className="text-[22px] font-bold leading-tight">{title}</h2>
+      <div className="space-y-4 leading-relaxed">{children}</div>
+    </section>
+  );
+}
 
 export default function About() {
+  usePageTitle("About");
+  const scoring = useScoring();
   return (
-    <main className="max-w-container-max mx-auto px-margin-mobile md:px-margin-desktop py-12">
-      <div className="max-w-2xl">
-        <h1 className="font-headline-lg text-headline-lg text-on-surface mb-4">
-          What EOI Tracker is, and how to read it
-        </h1>
-        <p className="font-body-lg text-body-lg text-on-surface-variant mb-8">
-          EOI Tracker is a free, independent tool built to make published
-          SkillSelect information easier to browse: your estimated points
-          score, how invitation cutoffs move over time by occupation, and the
-          full results of individual invitation rounds for subclass 189
-          (Skilled Independent) and 190 (Skilled Nominated) visas.
+    <>
+      <PageHead title="About EOI Tracker">
+        <p className="mt-3 max-w-[65ch] leading-relaxed text-muted">
+          A free, independent tool for people planning an Australian skilled visa (subclass 189, 190 or 491). It
+          estimates your points and shows the scores that past SkillSelect rounds invited.
         </p>
+      </PageHead>
 
-        <section className="mb-10">
-          <h2 className="font-headline-sm text-headline-sm text-on-surface mb-3">Where the numbers come from</h2>
-          <p className="font-body-md text-body-md text-on-surface-variant mb-4">
-            Round results and occupation cutoffs are ordinarily sourced from
-            the Department of Home Affairs' SkillSelect reporting. The points
-            calculator mirrors the factors published in the Australian
-            General Skilled Migration points table, including the new table
-            for applications lodged from 1 July 2027. Scores from the two
-            tables aren't comparable, so the calculator, trends and rounds
-            are split into old and new scoring.
+      <div className="page pt-4">
+        <Section title="Two points tests">
+          <p>
+            Visa applications lodged by 30 June 2027 use the old points test. Applications lodged from 1 July 2027 use a
+            new one, set by the{" "}
+            <a className="link" href="https://www.legislation.gov.au/F2026L01742/asmade/text">
+              Points Test Reform Regulations 2026
+            </a>
+            .
           </p>
-          <SourceNote />
-        </section>
-
-        <section className="mb-10">
-          <h2 className="font-headline-sm text-headline-sm text-on-surface mb-3">Why "pro-rata"?</h2>
-          <p className="font-body-md text-body-md text-on-surface-variant">
-            Some occupations — typically in accounting, ICT and engineering —
-            are managed against an annual ceiling and split into pro-rata
-            allocations across the program year. These occupations often see
-            invitations cluster around a small number of rounds, with cutoffs
-            trending upward as the ceiling is approached. Other occupations
-            are invited whenever an EOI clears the minimum points threshold,
-            subject to occupation ceilings.
+          <p>
+            Scores from the two tests can't be compared, so the planner, occupations and rounds are kept separate. The
+            switch at the top of those pages changes between them.
           </p>
-        </section>
+        </Section>
 
-        <section className="mb-10">
-          <h2 className="font-headline-sm text-headline-sm text-on-surface mb-3">Limitations</h2>
-          <ul className="font-body-md text-body-md text-on-surface-variant list-disc pl-5 space-y-2">
-            <li>This is a self-service estimate, not a formal points assessment.</li>
-            <li>It does not check occupation ceilings, skills assessment status, health or character requirements.</li>
-            <li>Invitation history does not guarantee future rounds will behave the same way.</li>
+        <Section title="Where the numbers come from">
+          <p>
+            Round results and lowest invited scores come from the Department of Home Affairs' SkillSelect reporting. The
+            planner uses the points tables for each test.
+          </p>
+          <p>
+            A lowest invited score is the lowest among EOIs marked as invited in that month's snapshot. It's a close
+            proxy for the official outcome report, not a copy of it.
+          </p>
+        </Section>
+
+        <Section title="What pro-rata means">
+          <p>
+            Some occupations, typically in accounting, ICT and engineering, have an annual ceiling that is split across
+            the program year. Their invitations often cluster in a few rounds, and scores tend to rise as the ceiling
+            gets close. Other occupations are invited whenever an EOI clears the minimum points, subject to occupation
+            ceilings.
+          </p>
+        </Section>
+
+        <Section title="What it can't tell you">
+          <ul className="list-disc space-y-2 pl-5 marker:text-edge">
+            <li>Your score here is an estimate, not a formal points assessment.</li>
+            <li>It doesn't check occupation ceilings, skills assessments, health or character requirements.</li>
+            <li>Past invitations don't guarantee that future rounds will go the same way.</li>
           </ul>
-        </section>
+        </Section>
 
-        <div className="bg-secondary-container text-on-secondary-container p-6 rounded-lg flex gap-3 items-start">
-          <Icon name="info" filled />
-          <div>
-            <h3 className="font-label-md text-label-md mb-1">Not migration advice</h3>
-            <p className="font-body-sm text-body-sm leading-relaxed">
-              Always confirm points, cutoffs and round results against the
-              official SkillSelect page before acting on them. If you need
-              advice specific to your situation, consult a registered
-              migration agent or immigration lawyer.
-            </p>
-          </div>
-        </div>
+        <Section title="Not migration advice">
+          <p>
+            Check points, scores and round results against the official SkillSelect page before acting on them. For
+            advice on your situation, talk to a registered migration agent or an immigration lawyer.
+          </p>
+          <p>
+            <Link className="button-solid" to={`/${scoring}/calculator`}>
+              Plan your points
+            </Link>
+          </p>
+        </Section>
       </div>
-    </main>
+    </>
   );
 }
