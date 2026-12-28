@@ -6,11 +6,11 @@ Free, independent and ad-free. Not affiliated with the Department of Home Affair
 
 ## What's in the app
 
-The planner, occupations and rounds pages are split into the old points test (`/old/…`, visas lodged by 30 June 2027) and the new one (`/new/…`, visas lodged from 1 July 2027). Scores from the two tests aren't comparable. Rounds are assigned to a test by month in `src/lib/scoring.ts`.
+The site uses the [new points test](https://www.legislation.gov.au/F2026L01742/asmade/text), for visas lodged from 1 July 2027. Everything about the old test, for visas lodged by 30 June 2027, lives together under `/old`. Scores from the two tests aren't comparable. Rounds are assigned to a test by month in `src/lib/scoring.ts`.
 
-- **Planner (`/old/calculator`, `/new/calculator`):** the home page. Work out your points, see what they're made of, compare them with past lowest invited scores for your occupation, and try steps that would raise them. The new side uses the [new points test](https://www.legislation.gov.au/F2026L01742/asmade/text). Answers are saved in the browser only.
-- **Occupations (`/old/trends`, `/new/trends`):** the latest lowest invited score for every occupation and subclass, with month-by-month history for each.
-- **Rounds (`/old/rounds`, `/new/rounds`):** results for each SkillSelect month, with CSV download.
+- **Planner (`/new/calculator`):** the home page. Work out your points, see what they're made of, and try steps that would raise them. Answers are saved in the browser only.
+- **Old test (`/old`):** the old calculator (`/old/calculator`), the lowest invited score for every occupation and subclass with monthly history (`/old/trends`), and results for each SkillSelect month with CSV download (`/old/rounds`).
+- **New test results (`/new/trends`, `/new/rounds`):** the same two pages for new-test rounds. They join the navigation once a round has used the new test.
 - **Account (`/profile`, `/account`):** optional sign-in (email/password or Google via Firebase Auth). It stores a name and email only.
 
 ## Stack
