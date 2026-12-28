@@ -23,7 +23,7 @@ import {
   type Nomination,
 } from "../lib/points";
 
-export default function CurrentPointsForm() {
+export default function OldPointsForm() {
   const [inputs, setInputs] = useState<CalculatorInputs>(defaultInputs);
   const result = useMemo(() => calculatePoints(inputs), [inputs]);
 

@@ -2,9 +2,11 @@ import { Link } from "react-router-dom";
 import Icon from "../components/Icon";
 import SourceNote from "../components/SourceNote";
 import { useAppData } from "../lib/data";
+import { useScoring } from "../lib/scoring";
 
 export default function Home() {
   const { occupations, rounds, loading } = useAppData();
+  const scoring = useScoring();
   const latestRound = rounds[rounds.length - 1];
   const formattedDate = latestRound
     ? new Date(latestRound.date).toLocaleDateString("en-AU", { month: "long", year: "numeric" })
@@ -32,14 +34,14 @@ export default function Home() {
             </p>
             <div className="flex flex-wrap gap-4 justify-center md:justify-start mb-4">
               <Link
-                to="/calculator"
+                to={`/${scoring}/calculator`}
                 className="bg-primary text-on-primary h-12 px-8 rounded flex items-center gap-2 font-label-md text-label-md hover:shadow-lg transition-shadow"
               >
                 Start Assessment
                 <Icon name="arrow_forward" />
               </Link>
               <Link
-                to="/trends"
+                to={`/${scoring}/trends`}
                 className="border border-outline text-primary h-12 px-8 rounded flex items-center gap-2 font-label-md text-label-md hover:bg-surface-container-low transition-colors"
               >
                 Explore Data
@@ -54,16 +56,15 @@ export default function Home() {
       <section className="max-w-container-max mx-auto px-margin-mobile md:px-margin-desktop pb-24">
         <div className="bento-grid">
           <Link
-            to="/calculator"
+            to={`/${scoring}/calculator`}
             className="bento-item bento-item-8 group relative overflow-hidden bg-surface-container-lowest border border-outline-variant p-8 transition-all hover:border-primary hover:-translate-y-1 hover:shadow-lg"
           >
             <div className="relative z-10">
               <Icon name="calculate" className="text-primary !text-4xl mb-6" />
               <h3 className="font-headline-md text-headline-md text-on-surface mb-2">Calculate Points</h3>
               <p className="font-body-md text-body-md text-on-surface-variant max-w-md">
-                Accurately assess your eligibility under the current
-                Department of Home Affairs guidelines for skilled independent
-                visas.
+                Estimate your score under the old points test, or the new one
+                that applies to visas lodged from 1 July 2027.
               </p>
             </div>
             <div
@@ -79,7 +80,7 @@ export default function Home() {
           </Link>
 
           <Link
-            to="/trends"
+            to={`/${scoring}/trends`}
             className="bento-item bento-item-4 group bg-surface-container-lowest border border-outline-variant p-8 transition-all hover:border-primary hover:-translate-y-1 hover:shadow-lg"
           >
             <Icon name="trending_up" className="text-secondary !text-4xl mb-6" />
@@ -94,7 +95,7 @@ export default function Home() {
           </Link>
 
           <Link
-            to="/rounds"
+            to={`/${scoring}/rounds`}
             className="bento-item bento-item-4 group bg-surface-container-lowest border border-outline-variant p-8 transition-all hover:border-primary hover:-translate-y-1 hover:shadow-lg"
           >
             <Icon name="history" className="text-tertiary !text-4xl mb-6" />
