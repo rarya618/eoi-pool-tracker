@@ -6,9 +6,11 @@ Free, independent and ad-free. Not affiliated with the Department of Home Affair
 
 ## What's in the app
 
-- **Points calculator (`/calculator`):** work out your SkillSelect points score across age, English, employment, education and partner factors. Covers both the current test and the [new points test](https://www.legislation.gov.au/F2026L01742/asmade/text) for applications lodged from 1 July 2027.
-- **Invitation rounds (`/rounds`):** browse historical cutoff points and pool counts by occupation and subclass.
-- **Trends (`/trends`):** chart how point cutoffs move over time.
+The calculator, rounds and trends pages are split into old scoring (`/old/…`, visas lodged by 30 June 2027) and new scoring (`/new/…`, visas lodged from 1 July 2027). Scores from the two tests aren't comparable. Rounds are assigned to a test by month in `src/lib/scoring.ts`.
+
+- **Points calculator (`/old/calculator`, `/new/calculator`):** work out your SkillSelect points score across age, English, employment, education and partner factors. New scoring uses the [new points test](https://www.legislation.gov.au/F2026L01742/asmade/text) for applications lodged from 1 July 2027.
+- **Invitation rounds (`/old/rounds`, `/new/rounds`):** browse historical cutoff points and pool counts by occupation and subclass.
+- **Trends (`/old/trends`, `/new/trends`):** chart how point cutoffs move over time.
 - **Profile & account (`/profile`, `/account`):** optional sign-in (email/password or Google via Firebase Auth) to keep your points and target occupation saved.
 
 ## Stack
