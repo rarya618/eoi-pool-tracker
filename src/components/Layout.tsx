@@ -56,7 +56,7 @@ export default function Layout() {
       <header className="bg-shell text-white">
         <div className="page flex min-h-16 flex-wrap items-center gap-x-9 lg:gap-x-5 xl:gap-x-9">
           <Link to="/" className="flex h-16 items-center text-[21px] font-extrabold [font-stretch:112%] xl:mr-4">
-            Visa Points
+            MigraPlan
           </Link>
 
           <button

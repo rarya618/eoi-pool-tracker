@@ -88,7 +88,7 @@ function gapText(gap: number, withSteps: boolean): string {
 
 export default function Calculator() {
   const scoring = useScoring();
-  usePageTitle(scoring === "old" ? "Points under the old test" : "Planner");
+  usePageTitle(scoring === "old" ? "Points under the old test" : "Plan your Australian skilled visa points");
   const { planner, setPlanner } = usePlanner();
   const { occupations, loading, error } = useAppData();
   const occupation = occupations.find((o) => o.id === planner.occupationId);

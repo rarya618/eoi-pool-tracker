@@ -2,6 +2,6 @@ import { useEffect } from "react";
 
 export function usePageTitle(title: string) {
   useEffect(() => {
-    document.title = `${title} | Visa Points`;
+    document.title = `${title} | MigraPlan`;
   }, [title]);
 }
