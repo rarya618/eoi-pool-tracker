@@ -3,7 +3,9 @@ import { useNavigate, useSearchParams } from "react-router-dom";
 import Icon from "../components/Icon";
 import { type Subclass } from "../data/occupations";
 import { type Round, type RoundResultRow } from "../data/rounds";
+import NoNewRounds from "../components/NoNewRounds";
 import { useAppData } from "../lib/data";
+import { scoringForRound, useScoring } from "../lib/scoring";
 
 type SortKey = "name" | "anzsco" | "cutoff" | "invited";
 type SortDir = "asc" | "desc";
@@ -68,7 +70,12 @@ function groupByMonth(rounds: Round[]): MonthGroup[] {
 }
 
 export default function Rounds() {
-  const { rounds, loading } = useAppData();
+  const { rounds: allRounds, loading } = useAppData();
+  const scoring = useScoring();
+  const rounds = useMemo(
+    () => allRounds.filter((r) => scoringForRound(r.date) === scoring),
+    [allRounds, scoring],
+  );
   const [params, setParams] = useSearchParams();
   const navigate = useNavigate();
 
@@ -95,7 +102,7 @@ export default function Rounds() {
 
   const [listSortKey, setListSortKey] = useState<ListSortKey>("date");
   const [listSortDir, setListSortDir] = useState<SortDir>("desc");
-  const [listPage, setListPage] = useState(0);
+  const [requestedListPage, setListPage] = useState(0);
 
   function toggleSort(key: SortKey) {
     if (key === sortKey) {
@@ -149,6 +156,7 @@ export default function Rounds() {
   }, [monthGroups, listSortKey, listSortDir]);
 
   const listPageCount = Math.max(1, Math.ceil(listRows.length / PAGE_SIZE));
+  const listPage = Math.min(requestedListPage, listPageCount - 1);
   const listPageRows = listRows.slice(listPage * PAGE_SIZE, listPage * PAGE_SIZE + PAGE_SIZE);
 
   const pageCount = Math.max(1, Math.ceil(sortedResults.length / PAGE_SIZE));
@@ -194,7 +202,9 @@ export default function Rounds() {
           </p>
         </div>
 
-        {listRows.length === 0 ? (
+        {scoring === "new" && listRows.length === 0 && allRounds.length > 0 ? (
+          <NoNewRounds />
+        ) : listRows.length === 0 ? (
           <p className="font-body-md text-body-md text-on-surface-variant">No round data available yet.</p>
         ) : (
           <div className="bg-surface-container-lowest border border-outline-variant rounded overflow-hidden">
@@ -444,7 +454,7 @@ export default function Rounds() {
               {pageRows.map((row) => (
                 <tr
                   key={row.occupationId}
-                  onClick={() => navigate(`/trends?occupation=${row.occupationId}`)}
+                  onClick={() => navigate(`/${scoring}/trends?occupation=${row.occupationId}`)}
                   className="hover:bg-surface-container transition-colors cursor-pointer"
                 >
                   <td className="px-6 py-5 font-semibold text-on-surface">{row.name}</td>

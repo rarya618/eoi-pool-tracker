@@ -6,8 +6,9 @@ export type Scoring = "old" | "new";
 
 const NEW_TEST_START = new Date("2027-07-01T00:00:00+10:00");
 
-// First SkillSelect snapshot month treated as new-test scores. EOIs can be
-// updated for the new test from April 2027, so months before July may mix both.
+// First SkillSelect snapshot month treated as new-test scores. This is an
+// assumption: EOIs can be updated for the new test from April 2027, and an
+// invitation stays open for 60 days, so months either side of July may mix both.
 // Revisit once Home Affairs shows how it reports those rounds.
 const FIRST_NEW_ROUND = "2027-07-01";
 
