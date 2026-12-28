@@ -1,9 +1,8 @@
 import { Navigate, useLocation } from "react-router-dom";
-import { useScoring } from "../lib/scoring";
+import type { Scoring } from "../lib/scoring";
 
-/** Sends unprefixed URLs such as /trends?occupation=… to the matching scoring. */
-export default function ScoringRedirect({ to }: { to?: string }) {
+/** Sends unprefixed URLs such as /trends?occupation=… to the test that has them. */
+export default function ScoringRedirect({ to }: { to: Scoring }) {
   const { pathname, search } = useLocation();
-  const scoring = useScoring();
-  return <Navigate to={`/${scoring}${to ?? pathname}${search}`} replace />;
+  return <Navigate to={`/${to}${pathname}${search}`} replace />;
 }

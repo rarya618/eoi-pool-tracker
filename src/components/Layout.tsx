@@ -2,37 +2,41 @@ import { useEffect, useRef, useState } from "react";
 import { Link, NavLink, Outlet, useLocation, useNavigationType } from "react-router-dom";
 import Icon from "./Icon";
 import { useAuth } from "../lib/AuthProvider";
-import { isScoring, scoringOptions, useScoring } from "../lib/scoring";
+import { useAppData } from "../lib/data";
+import { scoringForRound, useScoring } from "../lib/scoring";
 
 const REPO_URL = "https://github.com/rarya618/eoi-pool-tracker";
 
 export default function Layout() {
   const { user } = useAuth();
+  const { rounds } = useAppData();
   const { pathname, search } = useLocation();
   const scoring = useScoring();
 
+  // The new test's own results pages appear once a round has used it.
+  const hasNewRounds = rounds.some((r) => scoringForRound(r.date) === "new");
   const navItems = [
-    { to: `/${scoring}/calculator`, label: "Planner" },
-    { to: `/${scoring}/trends`, label: "Occupations" },
-    { to: `/${scoring}/rounds`, label: "Rounds" },
+    { to: "/new/calculator", label: "Planner" },
+    ...(hasNewRounds
+      ? [
+          { to: "/new/trends", label: "Occupations" },
+          { to: "/new/rounds", label: "Rounds" },
+        ]
+      : []),
+    { to: "/old", label: "Old test" },
     { to: "/about", label: "About" },
     { to: user ? "/profile" : "/account", label: "Account" },
   ];
 
-  // Pages under /old and /new differ only by test, so switching keeps your place.
-  const [, first, ...rest] = pathname.split("/");
-  const inScoring = isScoring(first);
-  const place = (inScoring ? rest.join("/") : pathname) + search;
-
   const [menuAt, setMenuAt] = useState<string | null>(null);
   const menuOpen = menuAt === pathname;
 
-  // Going back keeps the browser's own scroll position, and switching test or
-  // subclass keeps you where you were.
+  // Going back keeps the browser's own scroll position, and switching subclass
+  // keeps you where you were.
   const navigationType = useNavigationType();
   const params = new URLSearchParams(search);
   params.delete("subclass");
-  const page = `${inScoring ? rest.join("/") : pathname}?${params}`;
+  const page = `${pathname}?${params}`;
   const lastPage = useRef(page);
   useEffect(() => {
     if (lastPage.current === page) return;
@@ -90,27 +94,8 @@ export default function Layout() {
               </NavLink>
             ))}
           </nav>
-
-          {inScoring && (
-            <nav
-              aria-label="When you'll lodge your visa application"
-              className="mb-3 flex w-full rounded-lg bg-shell-deep p-1 lg:mb-0 lg:ml-auto lg:w-auto"
-            >
-              {scoringOptions.map((o) => (
-                <Link
-                  key={o.value}
-                  to={`/${o.value}/${place}`}
-                  aria-current={o.value === scoring ? "true" : undefined}
-                  className={`flex min-h-10 flex-auto items-center justify-center rounded-md px-3 text-center text-[13px] font-semibold leading-tight sm:text-sm lg:px-3 xl:px-4 ${
-                    o.value === scoring ? "bg-white text-shell" : "text-shell-text hover:text-white"
-                  }`}
-                >
-                  {o.label}
-                </Link>
-              ))}
-            </nav>
-          )}
         </div>
+        {scoring === "old" && <OldTestBar />}
       </header>
 
       <main id="main" tabIndex={-1} className="w-full grow outline-none">
@@ -133,6 +118,40 @@ export default function Layout() {
           </p>
         </div>
       </footer>
+    </div>
+  );
+}
+
+const oldTestPages = [
+  { to: "/old/calculator", label: "Points" },
+  { to: "/old/trends", label: "Occupations" },
+  { to: "/old/rounds", label: "Rounds" },
+];
+
+/** Marks every old-test page and links them together. */
+function OldTestBar() {
+  return (
+    <div className="bg-shell-deep">
+      <div className="page flex flex-wrap items-center justify-between gap-x-8 gap-y-1 py-2.5">
+        <p className="text-sm leading-snug text-shell-text sm:text-[15px]">
+          <b className="text-white">Old points test</b>, for visas lodged by 30 June 2027
+        </p>
+        <nav aria-label="Old points test" className="flex">
+          {oldTestPages.map((p) => (
+            <NavLink
+              key={p.to}
+              to={p.to}
+              className={({ isActive }) =>
+                `flex h-10 items-center rounded-md px-3 text-sm font-semibold sm:text-[15px] ${
+                  isActive ? "bg-white text-shell" : "text-shell-text hover:text-white"
+                }`
+              }
+            >
+              {p.label}
+            </NavLink>
+          ))}
+        </nav>
+      </div>
     </div>
   );
 }
