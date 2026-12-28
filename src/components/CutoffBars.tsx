@@ -43,7 +43,7 @@ export default function CutoffBars({
         className="relative overflow-x-auto pb-1"
         {...(scrolls && { tabIndex: 0, role: "region", "aria-label": "Lowest invited score by month" })}
       >
-        <ol className="flex items-end" style={{ width: listWidth, gap: GAP }}>
+        <ol className="flex items-end pt-5 sm:pt-0" style={{ width: listWidth, gap: GAP }}>
           {points.map((p) => {
             const reached = score === undefined || p.cutoff <= score;
             return (
@@ -55,11 +55,14 @@ export default function CutoffBars({
                   <div
                     aria-hidden="true"
                     style={{ height: (p.cutoff / top) * height }}
-                    className={`rounded-t-[3px] pt-1.5 text-[11px] font-bold min-[360px]:text-xs sm:text-sm ${
-                      reached ? "bg-ink text-white" : "border-2 border-b-0 border-ink bg-white pt-1 text-ink"
+                    className={`relative rounded-t-[3px] ${
+                      reached ? "bg-ink sm:text-white" : "border-2 border-b-0 border-ink bg-white"
                     }`}
                   >
-                    {p.cutoff}
+                    {/* Phone bars are narrower than a three-digit score, so it sits above them. */}
+                    <span className="absolute bottom-full left-1/2 -translate-x-1/2 pb-0.5 text-[11px] font-bold min-[360px]:text-xs sm:bottom-auto sm:top-1 sm:pb-0 sm:text-sm">
+                      {p.cutoff}
+                    </span>
                   </div>
                 ) : (
                   <div aria-hidden="true" className="h-[3px] bg-edge" />
