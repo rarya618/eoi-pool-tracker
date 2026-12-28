@@ -35,3 +35,14 @@ export const factorText: Record<Factor, string> = {
   partner: "text-partner",
   nomination: "text-nomination",
 };
+
+/** Paler fill for points that aren't in the score yet. */
+export const factorTint: Record<Factor, string> = {
+  age: "bg-[#e3d5e7]",
+  english: "bg-[#d3e0f1]",
+  work: "bg-[#f5d8d1]",
+  education: "bg-[#cde5da]",
+  extra: "bg-[#fcecc4]",
+  partner: "bg-[#f1d6e8]",
+  nomination: "bg-[#cbe2e7]",
+};
