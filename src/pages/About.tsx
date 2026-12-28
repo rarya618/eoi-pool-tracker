@@ -16,7 +16,7 @@ export default function About() {
   usePageTitle("About");
   return (
     <>
-      <PageHead title="About EOI Tracker">
+      <PageHead title="About Visa Points">
         <p className="mt-3 max-w-[65ch] leading-relaxed text-muted">
           A free, independent tool for people planning an Australian skilled visa (subclass 189, 190 or 491). It
           estimates your points and shows the scores that past SkillSelect rounds invited.

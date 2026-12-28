@@ -3,7 +3,7 @@
     "providers": {
       "emailPassword": true,
       "googleSignIn": {
-        "oAuthBrandDisplayName": "EOI Tracker",
+        "oAuthBrandDisplayName": "Visa Points",
         "supportEmail": "russalarya@gmail.com",
         "authorizedRedirectUris": ["https://eoi-pool-tracker.web.app"]
       }
