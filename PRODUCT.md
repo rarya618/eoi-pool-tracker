@@ -35,7 +35,7 @@ Visited occasionally over a long period, on phones and laptops, alongside the De
 
 ## Brand Commitments
 
-None binding. The name, wording and account placement may all change. The current name is Visa Points.
+None binding. The name, wording and account placement may all change. The current name is MigraPlan.
 
 ## Evidence on Hand
 

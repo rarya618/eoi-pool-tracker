@@ -1,5 +1,5 @@
 ---
-name: Visa Points
+name: MigraPlan
 description: A points planner for Australian skilled visas, built around a score drawn as a strip of coloured, engraved segments.
 colors:
   shell: "#43154f"
@@ -150,7 +150,7 @@ components:
     height: "92px"
 ---
 
-# Design System: Visa Points
+# Design System: MigraPlan
 
 ## Overview
 

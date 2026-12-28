@@ -1,4 +1,4 @@
-# Visa Points
+# MigraPlan
 
 A points planner for Australian skilled visas (subclass 189, 190 and 491), with past SkillSelect invitation rounds, live at [eoi-pool-tracker.web.app](https://eoi-pool-tracker.web.app).
 
