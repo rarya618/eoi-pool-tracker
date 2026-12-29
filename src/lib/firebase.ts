@@ -7,7 +7,8 @@ const firebaseConfig = {
   appId: "1:338721067658:web:a0185d9f013bc9447f1373",
   storageBucket: "eoi-pool-tracker.firebasestorage.app",
   apiKey: "AIzaSyDmud0xJHHdomKZobvGw9CKnRxCZQjB9ow",
-  authDomain: "eoi-pool-tracker.firebaseapp.com",
+  // Google shows this domain at sign-in, so it has to be one we own.
+  authDomain: "migraplan.russal.dev",
   messagingSenderId: "338721067658",
 };
 
