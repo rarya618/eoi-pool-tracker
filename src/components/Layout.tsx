@@ -3,6 +3,7 @@ import { Link, NavLink, Outlet, useLocation, useNavigationType } from "react-rou
 import Icon from "./Icon";
 import { useAuth } from "../lib/AuthProvider";
 import { useAppData } from "../lib/data";
+import { formatMonth } from "../lib/cutoffs";
 import { scoringForRound, useScoring } from "../lib/scoring";
 
 const REPO_URL = "https://github.com/rarya618/eoi-pool-tracker";
@@ -99,6 +100,7 @@ export default function Layout() {
       </header>
 
       <main id="main" tabIndex={-1} className="w-full grow outline-none">
+        {scoring === "old" && <StaleResultsNote />}
         <Outlet />
       </main>
 
@@ -118,6 +120,23 @@ export default function Layout() {
           </p>
         </div>
       </footer>
+    </div>
+  );
+}
+
+// The last month imported before the SkillSelect dashboard went offline.
+const LAST_MONTH_BEFORE_OUTAGE = "2026-07-01";
+
+/** Says why results stop where they do. Goes away once a later month is imported. */
+function StaleResultsNote() {
+  const { rounds } = useAppData();
+  const latest = rounds.reduce((max, r) => (r.date > max ? r.date : max), "");
+  if (latest !== LAST_MONTH_BEFORE_OUTAGE) return null;
+  return (
+    <div className="border-b border-line bg-empty">
+      <p className="page py-3 text-sm leading-relaxed sm:text-[15px]">
+        <b>Results go up to {formatMonth(latest)}.</b> The government dashboard they come from is currently offline.
+      </p>
     </div>
   );
 }
