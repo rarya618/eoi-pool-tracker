@@ -38,7 +38,6 @@ npm run dev
 The frontend reads occupation and round snapshots from Firestore (`src/lib/data.ts`).
 
 - `pullSkillSelectData` (`functions/index.js`) runs on a monthly schedule (6am Sydney time on the 2nd of each month) and pulls directly from the Department of Employment's public SkillSelect EOI Data dashboard.
-- `pullSkillSelectDataNow` is an HTTP trigger for on-demand refreshes.
 - `functions/scripts/import-xlsx.js` backfills historical snapshots exported as `.xlsx` files from the SkillSelect dashboard:
 
 ```bash
