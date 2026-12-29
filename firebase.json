@@ -5,7 +5,7 @@
       "googleSignIn": {
         "oAuthBrandDisplayName": "MigraPlan",
         "supportEmail": "russalarya@gmail.com",
-        "authorizedRedirectUris": ["https://eoi-pool-tracker.web.app"]
+        "authorizedRedirectUris": ["https://eoi-pool-tracker.web.app", "https://migraplan.russal.dev"]
       }
     }
   },
