@@ -130,12 +130,12 @@ const LAST_MONTH_BEFORE_OUTAGE = "2026-07-01";
 /** Says why results stop where they do. Goes away once a later month is imported. */
 function StaleResultsNote() {
   const { rounds } = useAppData();
-  const latest = rounds.reduce((max, r) => (r.date > max ? r.date : max), "");
-  if (latest !== LAST_MONTH_BEFORE_OUTAGE) return null;
+  // Shown before rounds load too, so it doesn't push the page down when they arrive.
+  if (rounds.some((r) => r.date > LAST_MONTH_BEFORE_OUTAGE)) return null;
   return (
     <div className="border-b border-line bg-empty">
       <p className="page py-3 text-sm leading-relaxed sm:text-[15px]">
-        <b>Results go up to {formatMonth(latest)}.</b> The government dashboard they come from is currently offline.
+        <b>Results go up to {formatMonth(LAST_MONTH_BEFORE_OUTAGE)}.</b> The government dashboard they come from is currently offline.
       </p>
     </div>
   );
