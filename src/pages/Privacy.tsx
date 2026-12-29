@@ -1,5 +1,6 @@
 import PageHead from "../components/PageHead";
 import Section from "../components/Section";
+import { ACCOUNTS_ENABLED } from "../lib/features";
 import { usePageTitle } from "../lib/usePageTitle";
 
 const CONTACT = "hello@russal.dev";
@@ -21,6 +22,12 @@ export default function Privacy() {
             visa. This policy explains what information it collects, how that information is used, stored and shared, and
             how to have it deleted. You can use the planner and every results page without an account.
           </p>
+          {!ACCOUNTS_ENABLED && (
+            <p>
+              Accounts are currently switched off, so you can't create one or sign in. The parts of this policy about
+              accounts and Google user data cover accounts created before then.
+            </p>
+          )}
         </Section>
 
         <Section title="Planner answers">
@@ -118,8 +125,8 @@ export default function Privacy() {
             systems within 180 days.
           </p>
           <p>
-            You can change your name on your account page, or email the same address to get a copy of your information or
-            correct it.
+            {ACCOUNTS_ENABLED && "You can change your name on your account page. "}
+            Email the same address to get a copy of your information or correct it.
           </p>
           <p>
             You can also disconnect MigraPlan at any time from your{" "}
