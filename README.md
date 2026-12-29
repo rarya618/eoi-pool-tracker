@@ -30,7 +30,7 @@ npm run dev
 | Command | What it does |
 |---|---|
 | `npm run dev` | Start the Vite dev server |
-| `npm run build` | Type-check and build into `dist/` |
+| `npm run build` | Type-check and build into `dist/`, with the privacy policy as ready-made HTML |
 | `npm run lint` | Run Oxlint |
 | `npm run preview` | Preview the production build locally |
 
