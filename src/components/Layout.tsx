@@ -110,9 +110,12 @@ export default function Layout() {
             A free, independent tool. Not affiliated with any government agency and not migration advice. Always check
             points and results against the official SkillSelect page. Source: Department of Home Affairs SkillSelect.
           </p>
-          <p className="flex shrink-0 gap-6">
+          <p className="flex shrink-0 flex-wrap gap-x-6 gap-y-2">
             <Link className="link" to="/about">
               How it works
+            </Link>
+            <Link className="link" to="/privacy">
+              Privacy policy
             </Link>
             <a className="link" href={REPO_URL}>
               Source code

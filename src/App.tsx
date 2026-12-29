@@ -7,6 +7,7 @@ import Trends from "./pages/Trends";
 import Rounds from "./pages/Rounds";
 import About from "./pages/About";
 import Account from "./pages/Account";
+import Privacy from "./pages/Privacy";
 import Profile from "./pages/Profile";
 import DataProvider from "./lib/DataProvider";
 import PlannerProvider from "./lib/PlannerProvider";
@@ -31,6 +32,7 @@ function App() {
                 <Route path="trends" element={<ScoringRedirect to="old" />} />
                 <Route path="rounds" element={<ScoringRedirect to="old" />} />
                 <Route path="about" element={<About />} />
+                <Route path="privacy" element={<Privacy />} />
                 <Route path="account" element={<Account />} />
                 <Route path="profile" element={<Profile />} />
                 <Route path="*" element={<Navigate to="/" replace />} />

@@ -103,7 +103,7 @@ export default function Profile() {
           </div>
         </form>
         <p className="mt-8 max-w-[65ch] text-sm leading-relaxed text-muted">
-          Your account holds your name and email only. Planner answers stay in this browser.
+          Your account only holds sign-in details, like your name and email. Planner answers stay in this browser.
         </p>
       </div>
     </>

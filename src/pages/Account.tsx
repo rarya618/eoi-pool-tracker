@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from "react";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../lib/AuthProvider";
 import PageHead from "../components/PageHead";
 import TextField from "../components/TextField";
@@ -89,8 +89,11 @@ export default function Account() {
     <>
       <PageHead title={signingUp ? "Create an account" : "Log in"}>
         <p className="mt-3 max-w-[65ch] leading-relaxed text-muted">
-          You don't need an account to use anything here. It holds your name and email only. Your planner answers stay in
-          this browser either way.
+          You don't need an account to use anything here. It only holds sign-in details, like your name and email. Your planner answers stay in
+          this browser either way.{" "}
+          <Link className="link" to="/privacy">
+            Privacy policy
+          </Link>
         </p>
       </PageHead>
 

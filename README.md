@@ -11,7 +11,8 @@ The site uses the [new points test](https://www.legislation.gov.au/F2026L01742/a
 - **Planner (`/new/calculator`):** the home page. Work out your points, see what they're made of, and try steps that would raise them. Answers are saved in the browser only.
 - **Old test (`/old`):** the old calculator (`/old/calculator`), the lowest invited score for every occupation and subclass with monthly history (`/old/trends`), and results for each SkillSelect month with CSV download (`/old/rounds`).
 - **New test results (`/new/trends`, `/new/rounds`):** the same two pages for new-test rounds. They join the navigation once a round has used the new test.
-- **Account (`/profile`, `/account`):** optional sign-in (email/password or Google via Firebase Auth). It stores a name and email only.
+- **Privacy policy (`/privacy`):** what the app keeps and how to have it deleted. Google requires it for sign-in, so keep it accurate.
+- **Account (`/profile`, `/account`):** optional sign-in (email/password or Google via Firebase Auth). It only holds sign-in details, like a name and email.
 
 ## Stack
 
