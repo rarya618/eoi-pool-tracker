@@ -1,16 +1,7 @@
-import type { ReactNode } from "react";
 import { Link } from "react-router-dom";
 import PageHead from "../components/PageHead";
+import Section from "../components/Section";
 import { usePageTitle } from "../lib/usePageTitle";
-
-function Section({ title, children }: { title: string; children: ReactNode }) {
-  return (
-    <section className="grid gap-x-14 gap-y-3 border-t border-line py-9 first:border-0 md:grid-cols-[260px_minmax(0,68ch)]">
-      <h2 className="text-[22px] font-bold leading-tight">{title}</h2>
-      <div className="space-y-4 leading-relaxed">{children}</div>
-    </section>
-  );
-}
 
 export default function About() {
   usePageTitle("About");
