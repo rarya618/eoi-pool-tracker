@@ -30,7 +30,7 @@ Visited occasionally over a long period, on phones and laptops, alongside the De
 - Rounds and occupation history come from Firestore, read-only, one record per month and subclass. A cutoff is the lowest score among invited EOIs that month.
 - Old-test cutoffs are never compared with new-test scores. There are no new-test rounds yet.
 - Not yet published for the new test: which states are in which nomination group, and the priority skills occupation list.
-- Accounts (email or Google) currently store only a name.
+- Accounts (email or Google) are hidden for now, because they store only a name and do nothing else yet.
 - Existing URLs must keep working.
 
 ## Brand Commitments

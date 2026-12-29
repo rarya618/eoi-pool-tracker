@@ -9,6 +9,7 @@ import About from "./pages/About";
 import Account from "./pages/Account";
 import Privacy from "./pages/Privacy";
 import Profile from "./pages/Profile";
+import { ACCOUNTS_ENABLED } from "./lib/features";
 
 /** Every page, without a router, so the build can also render them to HTML. */
 export default function AppRoutes() {
@@ -27,8 +28,8 @@ export default function AppRoutes() {
         <Route path="rounds" element={<ScoringRedirect to="old" />} />
         <Route path="about" element={<About />} />
         <Route path="privacy" element={<Privacy />} />
-        <Route path="account" element={<Account />} />
-        <Route path="profile" element={<Profile />} />
+        <Route path="account" element={ACCOUNTS_ENABLED ? <Account /> : <Navigate to="/" replace />} />
+        <Route path="profile" element={ACCOUNTS_ENABLED ? <Profile /> : <Navigate to="/" replace />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Route>
     </Routes>

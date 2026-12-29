@@ -12,7 +12,7 @@ The site uses the [new points test](https://www.legislation.gov.au/F2026L01742/a
 - **Old test (`/old`):** the old calculator (`/old/calculator`), the lowest invited score for every occupation and subclass with monthly history (`/old/trends`), and results for each SkillSelect month with CSV download (`/old/rounds`).
 - **New test results (`/new/trends`, `/new/rounds`):** the same two pages for new-test rounds. They join the navigation once a round has used the new test.
 - **Privacy policy (`/privacy`):** what the app keeps and how to have it deleted. Google requires it for sign-in, so keep it accurate.
-- **Account (`/profile`, `/account`):** optional sign-in (email/password or Google via Firebase Auth). It only holds sign-in details, like a name and email.
+- **Account (`/profile`, `/account`):** hidden for now with `ACCOUNTS_ENABLED` in `src/lib/features.ts`. Optional sign-in (email/password or Google via Firebase Auth). It only holds sign-in details, like a name and email.
 
 ## Stack
 

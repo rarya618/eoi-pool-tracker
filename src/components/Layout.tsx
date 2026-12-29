@@ -4,6 +4,7 @@ import Icon from "./Icon";
 import { useAuth } from "../lib/AuthProvider";
 import { useAppData } from "../lib/data";
 import { formatMonth } from "../lib/cutoffs";
+import { ACCOUNTS_ENABLED } from "../lib/features";
 import { scoringForRound, useScoring } from "../lib/scoring";
 
 const REPO_URL = "https://github.com/rarya618/eoi-pool-tracker";
@@ -26,7 +27,7 @@ export default function Layout() {
       : []),
     { to: "/old", label: "Old test" },
     { to: "/about", label: "About" },
-    { to: user ? "/profile" : "/account", label: "Account" },
+    ...(ACCOUNTS_ENABLED ? [{ to: user ? "/profile" : "/account", label: "Account" }] : []),
   ];
 
   const [menuAt, setMenuAt] = useState<string | null>(null);
